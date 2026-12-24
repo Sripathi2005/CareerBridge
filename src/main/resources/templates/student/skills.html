@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Skills &amp; Certifications</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="cb-card mb-4">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Add Skill</h6></div>
+                <div class="cb-card-body">
+                    <form th:action="@{/student/skills/add}" th:object="${skillForm}" method="post">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Choose Existing Skill</label>
+                                <select th:field="*{skillId}" class="form-select">
+                                    <option value="">-- Select --</option>
+                                    <option th:each="sk : ${allSkills}" th:value="${sk.skillId}" th:text="${sk.skillName}">Java</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Or New Skill Name</label>
+                                <input type="text" th:field="*{newSkillName}" class="form-control" placeholder="e.g., Spring Boot">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Proficiency <span class="text-danger">*</span></label>
+                                <select th:field="*{proficiency}" class="form-select" required>
+                                    <option th:each="p : ${proficiencies}" th:value="${p}" th:text="${p}">BEGINNER</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-lg me-1"></i> Save Skill</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">My Skills</h6></div>
+                <div class="cb-card-body p-0">
+                    <div th:if="${#lists.isEmpty(studentSkills)}"
+                         th:replace="~{fragments/empty-state :: emptyState('bi-tools', 'No Skills Added', 'Add your technical skills to showcase your profile.')}"></div>
+                    <table th:unless="${#lists.isEmpty(studentSkills)}" class="table cb-table mb-0">
+                        <thead><tr><th>Skill</th><th>Proficiency</th><th class="text-end">Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="ss : ${studentSkills}">
+                            <td class="fw-medium" th:text="${ss.skill.skillName}">Java</td>
+                            <td><span class="badge rounded-pill badge-soft-primary" th:text="${ss.proficiency}">ADVANCED</span></td>
+                            <td class="text-end">
+                                <form th:action="@{/student/skills/{id}/delete(id=${ss.skill.skillId})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="cb-card mb-4">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Add Certification</h6></div>
+                <div class="cb-card-body">
+                    <form th:action="@{/student/certifications/add}" th:object="${certForm}" method="post">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-medium">Title <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{title}" class="form-control" required placeholder="AWS Cloud Practitioner">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Issuer <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{issuer}" class="form-control" required placeholder="Amazon Web Services">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Issue Date <span class="text-danger">*</span></label>
+                                <input type="date" th:field="*{issueDate}" class="form-control" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-medium">Credential URL (optional)</label>
+                                <input type="url" th:field="*{credentialUrl}" class="form-control" placeholder="https://...">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Certification</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">My Certifications</h6></div>
+                <div class="cb-card-body p-0">
+                    <div th:if="${#lists.isEmpty(certifications)}"
+                         th:replace="~{fragments/empty-state :: emptyState('bi-award', 'No Certifications Yet', 'Add verified certifications to strengthen your profile.')}"></div>
+                    <table th:unless="${#lists.isEmpty(certifications)}" class="table cb-table mb-0">
+                        <thead><tr><th>Title</th><th>Issuer</th><th>Date</th><th class="text-end">Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${certifications}">
+                            <td>
+                                <div class="fw-medium" th:text="${c.title}">Title</div>
+                                <a th:if="${c.credentialUrl != null}" th:href="${c.credentialUrl}" target="_blank" class="small">View Credential</a>
+                            </td>
+                            <td th:text="${c.issuer}">Issuer</td>
+                            <td th:text="${#temporals.format(c.issueDate, 'dd MMM yyyy')}">Date</td>
+                            <td class="text-end">
+                                <form th:action="@{/student/certifications/{id}/delete(id=${c.certificationId})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

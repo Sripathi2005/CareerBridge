@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Student Management</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="cb-card mb-4">
+        <div class="cb-card-body">
+            <form method="get" th:action="@{/officer/students}" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Search (Name / Email / Register No)</label>
+                    <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Search students...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Department</label>
+                    <select name="departmentId" class="form-select">
+                        <option value="">All Departments</option>
+                        <option th:each="d : ${departments}" th:value="${d.departmentId}"
+                                th:selected="${departmentId != null and departmentId == d.departmentId}"
+                                th:text="${d.code + ' - ' + d.name}">CSE</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Grad Year</label>
+                    <input type="number" name="graduationYear" th:value="${graduationYear}" class="form-control" placeholder="2026">
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i> Filter</button>
+                    <a th:href="@{/officer/students}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="cb-card">
+        <div class="cb-card-header">
+            <h6 class="mb-0 fw-semibold">Students (<span th:text="${students.totalElements}">0</span>)</h6>
+            <div class="d-flex gap-2">
+                <a th:href="@{/officer/analytics/export/students}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-download me-1"></i> CSV Export
+                </a>
+                <a th:href="@{/officer/students/new}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-person-plus me-1"></i> Add Student
+                </a>
+            </div>
+        </div>
+        <div class="cb-card-body p-0">
+            <div th:if="${students.empty}"
+                 th:replace="~{fragments/empty-state :: emptyState('bi-people', 'No Students Found', 'Try adjusting filters or add a new student.')}"></div>
+            <div th:unless="${students.empty}" class="table-responsive">
+                <table class="table cb-table mb-0">
+                    <thead>
+                    <tr><th>Reg No</th><th>Student</th><th>Department</th><th>Year</th><th>CGPA</th><th>Verification</th><th>Account</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${students.content}">
+                        <td class="fw-semibold" th:text="${s.registerNumber}">CS001</td>
+                        <td>
+                            <div class="fw-medium" th:text="${s.user.fullName}">Name</div>
+                            <div class="small text-muted" th:text="${s.user.email}">email</div>
+                        </td>
+                        <td th:text="${s.department.code}">CSE</td>
+                        <td th:text="${s.graduationYear}">2026</td>
+                        <td th:text="${s.academicRecord != null ? s.academicRecord.cgpa : '—'}">—</td>
+                        <td>
+                            <th:block th:if="${s.academicRecord != null}">
+                                <span th:replace="~{fragments/badges :: verificationBadge(${s.academicRecord.isVerified})}"></span>
+                            </th:block>
+                            <span th:if="${s.academicRecord == null}" class="badge rounded-pill badge-soft-secondary">Missing</span>
+                        </td>
+                        <td><span th:replace="~{fragments/badges :: accountStatus(${s.user.accountStatus})}"></span></td>
+                        <td class="text-end">
+                            <a th:href="@{/officer/students/{id}(id=${s.studentId})}" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="cb-card-body pt-0" th:if="${students.totalPages > 1}">
+            <div th:replace="~{fragments/pagination :: pagination(${students}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

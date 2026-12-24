@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title th:text="${job.jobTitle}">Drive Detail</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h5 class="fw-bold mb-0" th:text="${job.jobTitle}">Role</h5>
+            <div class="small text-muted" th:text="${job.company.companyName + ' · ' + job.jobLocation + ' · ' + job.employmentType.displayName}"></div>
+        </div>
+        <a th:href="@{/student/drives}" class="btn btn-sm btn-outline-secondary">Back to Drives</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="cb-card mb-4">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Job Description</h6></div>
+                <div class="cb-card-body">
+                    <div class="row g-3 small mb-3">
+                        <div class="col-sm-4"><span class="text-muted d-block">Package</span><strong th:text="${job.packageMin + ' – ' + job.packageMax + ' LPA'}"></strong></div>
+                        <div class="col-sm-4"><span class="text-muted d-block">Batch</span><strong th:text="${job.graduationYear}"></strong></div>
+                        <div class="col-sm-4"><span class="text-muted d-block">Deadline</span><strong th:text="${#temporals.format(job.applicationDeadline, 'dd MMM yyyy HH:mm')}"></strong></div>
+                    </div>
+                    <p class="mb-3" th:text="${job.jobDescription}"></p>
+                    <div th:unless="${#sets.isEmpty(job.requiredSkills)}">
+                        <div class="small text-muted mb-1">Required Skills</div>
+                        <span th:each="s : ${job.requiredSkills}" class="badge rounded-pill badge-soft-secondary me-1" th:text="${s.skillName}">Java</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Eligibility Criteria</h6></div>
+                <div class="cb-card-body small">
+                    <div class="row g-2" th:if="${job.eligibility != null}">
+                        <div class="col-sm-6"><span class="text-muted">Minimum CGPA:</span> <strong th:text="${job.eligibility.minCgpa}"></strong></div>
+                        <div class="col-sm-6"><span class="text-muted">Max Active Backlogs:</span> <strong th:text="${job.eligibility.maxActiveBacklogs}"></strong></div>
+                        <div class="col-sm-6"><span class="text-muted">Max History Backlogs:</span> <strong th:text="${job.eligibility.maxHistoryBacklogs != null ? job.eligibility.maxHistoryBacklogs : 'No limit'}"></strong></div>
+                        <div class="col-sm-6"><span class="text-muted">Min 10th %:</span> <strong th:text="${job.eligibility.minTenthPercentage != null ? job.eligibility.minTenthPercentage + '%' : 'None'}"></strong></div>
+                        <div class="col-sm-6"><span class="text-muted">Min 12th %:</span> <strong th:text="${job.eligibility.minTwelfthPercentage != null ? job.eligibility.minTwelfthPercentage + '%' : 'None'}"></strong></div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="text-muted">Eligible Departments:</span>
+                        <span th:if="${#sets.isEmpty(job.eligibleDepartments)}" class="badge badge-soft-info rounded-pill">All Departments</span>
+                        <span th:each="d : ${job.eligibleDepartments}" class="badge badge-soft-primary rounded-pill me-1" th:text="${d.code}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="cb-card">
+                <div class="cb-card-header">
+                    <h6 class="mb-0 fw-semibold">Your Eligibility &amp; Application</h6>
+                </div>
+                <div class="cb-card-body">
+                    <div th:if="${existingApp != null}" class="alert alert-info mb-0">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        You already applied to this drive. Current status:
+                        <strong th:text="${existingApp.applicationStatus}"></strong>.
+                        <div class="mt-2">
+                            <a th:href="@{/student/applications/{id}(id=${existingApp.applicationId})}" class="btn btn-sm btn-primary">View Application</a>
+                        </div>
+                    </div>
+
+                    <div th:if="${existingApp == null}">
+                        <div th:if="${deadlinePassed}" class="alert alert-secondary py-2 small">
+                            <i class="bi bi-clock-history me-1"></i>
+                            <strong>Applications closed:</strong> You cannot apply because the application deadline has passed.
+                        </div>
+                        <div th:if="${!deadlinePassed and eligibility.eligible}" class="alert alert-success py-2 small">
+                            <i class="bi bi-patch-check-fill me-1"></i> You meet all eligibility criteria for this drive!
+                        </div>
+                        <div th:unless="${eligibility.eligible}" class="alert alert-danger py-2 small">
+                            <div class="fw-semibold mb-1"><i class="bi bi-x-circle-fill me-1"></i> You are not eligible:</div>
+                            <ul class="mb-0 ps-3">
+                                <li th:each="r : ${eligibility.reasons}" th:text="${r}">Reason</li>
+                            </ul>
+                        </div>
+                        <div th:if="${!eligibility.eligible and !deadlinePassed and #lists.isEmpty(resumes)}" class="alert alert-warning py-2 small">
+                            <i class="bi bi-file-earmark-arrow-up me-1"></i>
+                            You also have no resume uploaded yet. <a th:href="@{/student/resumes}" class="alert-link">Upload a PDF resume</a> so you're ready once eligible.
+                        </div>
+
+                        <div th:if="${eligibility.eligible and !deadlinePassed}">
+                            <div th:if="${#lists.isEmpty(resumes)}" class="alert alert-warning py-2 small">
+                                Please <a th:href="@{/student/resumes}" class="alert-link">upload a resume</a> before applying.
+                            </div>
+                            <form th:unless="${#lists.isEmpty(resumes)}" th:action="@{/student/drives/{id}/apply(id=${job.jobId})}" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label fw-medium small">Select Resume <span class="text-danger">*</span></label>
+                                    <select name="resumeId" class="form-select" required>
+                                        <option th:each="r : ${resumes}" th:value="${r.resumeId}"
+                                                th:selected="${r.isPrimary}"
+                                                th:text="${r.originalFilename + (r.isPrimary ? ' (Primary)' : '')}">resume.pdf</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                                    <i class="bi bi-send me-1"></i> Submit Application
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

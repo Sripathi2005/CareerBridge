@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Resume Management</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="cb-card mb-4">
+        <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Upload New Resume</h6></div>
+        <div class="cb-card-body">
+            <form th:action="@{/student/resumes/upload}" method="post" enctype="multipart/form-data">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Resume File (PDF recommended; DOC/DOCX allowed, max 2 MB)</label>
+                        <input type="file" name="file" class="form-control" accept=".pdf,.doc,.docx" required>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="makePrimary" value="true" id="makePrimary">
+                            <label class="form-check-label" for="makePrimary">Set as primary resume</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-upload me-1"></i> Upload Resume</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="cb-card">
+        <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Uploaded Resumes</h6></div>
+        <div class="cb-card-body p-0">
+            <div th:if="${#lists.isEmpty(resumes)}"
+                 th:replace="~{fragments/empty-state :: emptyState('bi-file-earmark-pdf', 'No Resumes Uploaded', 'Upload at least one resume before applying to placement drives.')}"></div>
+            <div th:unless="${#lists.isEmpty(resumes)}" class="table-responsive">
+                <table class="table cb-table mb-0">
+                    <thead>
+                    <tr><th>File Name</th><th>Size</th><th>Uploaded</th><th>Status</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${resumes}">
+                        <td class="fw-medium">
+                            <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
+                            <span th:text="${r.originalFilename}">resume.pdf</span>
+                        </td>
+                        <td th:text="${#numbers.formatDecimal(r.fileSizeBytes / 1024.0, 1, 1) + ' KB'}">120 KB</td>
+                        <td th:text="${#temporals.format(r.uploadedAt, 'dd MMM yyyy HH:mm')}">date</td>
+                        <td>
+                            <span th:if="${r.isPrimary}" class="badge rounded-pill badge-soft-success">Primary</span>
+                            <span th:unless="${r.isPrimary}" class="badge rounded-pill badge-soft-secondary">Secondary</span>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/resumes/{id}/download(id=${r.resumeId})}" class="btn btn-sm btn-outline-primary me-1">
+                                <i class="bi bi-download"></i> Download
+                            </a>
+                            <form th:unless="${r.isPrimary}" th:action="@{/student/resumes/{id}/primary(id=${r.resumeId})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-success me-1">Set Primary</button>
+                            </form>
+                            <form th:id="${'delResumeForm-' + r.resumeId}" th:action="@{/student/resumes/{id}/delete(id=${r.resumeId})}" method="post" class="d-inline">
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        th:attr="data-confirm-form=${'delResumeForm-' + r.resumeId}"
+                                        data-confirm-title="Delete Resume"
+                                        data-confirm-message="Delete this resume file? Resumes linked to an application cannot be deleted."
+                                        data-confirm-button="Delete"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

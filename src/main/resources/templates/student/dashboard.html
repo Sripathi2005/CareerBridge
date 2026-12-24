@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Student Dashboard</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h4 class="fw-bold mb-1">Welcome back, <span th:text="${student.user.fullName}">Student</span>!</h4>
+            <p class="text-muted small mb-0" th:text="${student.registerNumber + ' · ' + student.department.code + ' · Class of ' + student.graduationYear}"></p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/student/drives}" class="btn btn-primary btn-sm"><i class="bi bi-briefcase me-1"></i> Browse Drives</a>
+            <a th:href="@{/student/academics}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-mortarboard me-1"></i> Academics</a>
+        </div>
+    </div>
+
+    <div th:if="${record == null or !record.isVerified}" class="alert alert-warning d-flex align-items-center mb-4">
+        <i class="bi bi-shield-exclamation me-2 fs-5"></i>
+        <div class="small">
+            <strong>Action required:</strong> Your academic record is not yet verified by the Placement Officer. You can browse drives, but cannot apply until verified.
+        </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="cb-stat-card d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="cb-stat-label">Profile Completion</div>
+                    <div class="cb-stat-value" th:text="${completionPct + '%'}">0%</div>
+                    <div class="progress mt-2" style="height:6px;width:120px;">
+                        <div class="progress-bar bg-primary" th:style="'width:' + ${completionPct} + '%'"></div>
+                    </div>
+                </div>
+                <span class="cb-stat-icon badge-soft-primary"><i class="bi bi-person-check"></i></span>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="cb-stat-card d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="cb-stat-label">Open Drives</div>
+                    <div class="cb-stat-value" th:text="${openDrivesCount}">0</div>
+                </div>
+                <span class="cb-stat-icon badge-soft-info"><i class="bi bi-briefcase"></i></span>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="cb-stat-card d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="cb-stat-label">Eligible Drives</div>
+                    <div class="cb-stat-value text-success" th:text="${eligibleDrivesCount}">0</div>
+                </div>
+                <span class="cb-stat-icon badge-soft-success"><i class="bi bi-check2-circle"></i></span>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="cb-stat-card d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="cb-stat-label">Applications</div>
+                    <div class="cb-stat-value" th:text="${applicationsCount}">0</div>
+                </div>
+                <span class="cb-stat-icon badge-soft-purple"><i class="bi bi-send-check"></i></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="cb-card mb-4">
+                <div class="cb-card-header">
+                    <h6 class="mb-0 fw-semibold">Upcoming Interviews</h6>
+                    <a th:href="@{/student/interviews}" class="small text-decoration-none">View all</a>
+                </div>
+                <div class="cb-card-body p-0">
+                    <div th:if="${#lists.isEmpty(upcomingInterviews)}" class="p-3 text-muted small">No upcoming interviews scheduled.</div>
+                    <ul th:unless="${#lists.isEmpty(upcomingInterviews)}" class="list-group list-group-flush small">
+                        <li th:each="sc : ${upcomingInterviews}" class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold" th:text="${sc.application.job.company.companyName + ' — ' + sc.round.roundName}">Interview</div>
+                                <div class="text-muted" th:text="${sc.interviewMode + ' · ' + sc.locationOrLink}">Link</div>
+                            </div>
+                            <span class="badge badge-soft-primary rounded-pill" th:text="${#temporals.format(sc.scheduledAt, 'dd MMM HH:mm')}">date</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Application Status Summary</h6></div>
+                <div class="cb-card-body">
+                    <div th:if="${statusSummary.isEmpty()}" class="text-muted small">You have not submitted any applications yet.</div>
+                    <div th:unless="${statusSummary.isEmpty()}" class="d-flex flex-wrap gap-2">
+                        <div th:each="entry : ${statusSummary}" class="border rounded px-3 py-2 d-flex align-items-center gap-2">
+                            <span th:replace="~{fragments/badges :: applicationStatus(${entry.key})}"></span>
+                            <strong th:text="${entry.value}">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="cb-card mb-4">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Recent Announcements</h6></div>
+                <div class="cb-card-body p-0">
+                    <div th:if="${#lists.isEmpty(recentAnnouncements)}" class="p-3 text-muted small">No announcements yet.</div>
+                    <ul th:unless="${#lists.isEmpty(recentAnnouncements)}" class="list-group list-group-flush small">
+                        <li th:each="ann : ${recentAnnouncements}" class="list-group-item">
+                            <div class="fw-semibold" th:text="${ann.title}">Title</div>
+                            <div class="text-muted" th:text="${ann.message}">Message</div>
+                            <div class="text-muted mt-1" style="font-size:0.75rem;" th:text="${#temporals.format(ann.createdAt, 'dd MMM yyyy HH:mm')}">date</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="cb-card">
+                <div class="cb-card-header">
+                    <h6 class="mb-0 fw-semibold">Recent Notifications</h6>
+                    <a th:href="@{/student/notifications}" class="small text-decoration-none">View all</a>
+                </div>
+                <div class="cb-card-body p-0">
+                    <div th:if="${#lists.isEmpty(recentNotifications)}" class="p-3 text-muted small">No notifications yet.</div>
+                    <ul th:unless="${#lists.isEmpty(recentNotifications)}" class="list-group list-group-flush small">
+                        <li th:each="n : ${recentNotifications}" class="list-group-item">
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-semibold" th:text="${n.title}">Title</span>
+                                <span th:if="${!n.isRead}" class="badge bg-primary rounded-pill">New</span>
+                            </div>
+                            <div class="text-muted" th:text="${n.message}">Msg</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

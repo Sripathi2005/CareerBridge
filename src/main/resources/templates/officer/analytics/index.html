@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Reports &amp; Analytics</title></head>
+<body>
+<div layout:fragment="content">
+    <!-- Filter Bar & CSV Exports -->
+    <div class="cb-card mb-4">
+        <div class="cb-card-body">
+            <form method="get" th:action="@{/officer/analytics}" class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">From Date</label>
+                    <input type="date" name="fromDate" th:value="${fromDate}" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">To Date</label>
+                    <input type="date" name="toDate" th:value="${toDate}" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Department</label>
+                    <select name="departmentId" class="form-select form-select-sm">
+                        <option value="">All</option>
+                        <option th:each="d : ${departments}" th:value="${d.departmentId}" th:selected="${departmentId == d.departmentId}" th:text="${d.code}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Batch Year</label>
+                    <input type="number" name="graduationYear" th:value="${graduationYear}" class="form-control form-control-sm" placeholder="2026">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Company</label>
+                    <select name="companyId" class="form-select form-select-sm">
+                        <option value="">All</option>
+                        <option th:each="c : ${companies}" th:value="${c.companyId}" th:selected="${companyId == c.companyId}" th:text="${c.companyName}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-sm btn-primary flex-grow-1">Apply</button>
+                    <a th:href="@{/officer/analytics}" class="btn btn-sm btn-outline-secondary">Reset</a>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Check Eligible Count for Job</label>
+                    <select name="jobId" class="form-select form-select-sm">
+                        <option value="">-- Select job drive --</option>
+                        <option th:each="j : ${jobs}" th:value="${j.jobId}" th:selected="${jobId == j.jobId}" th:text="${j.company.companyName + ' - ' + j.jobTitle}"></option>
+                    </select>
+                </div>
+                <div class="col-md-8 d-flex justify-content-md-end align-items-end gap-2 flex-wrap">
+                    <span class="small text-muted me-1">CSV Export:</span>
+                    <a th:href="@{/officer/analytics/export/students}" class="btn btn-sm btn-outline-secondary">Students</a>
+                    <a th:href="@{/officer/analytics/export/applications}" class="btn btn-sm btn-outline-secondary">Applications</a>
+                    <a th:href="@{/officer/analytics/export/placements}" class="btn btn-sm btn-outline-secondary">Placements</a>
+                    <a th:href="@{/officer/analytics/export/offers}" class="btn btn-sm btn-outline-secondary">Offers</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Summary KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3 col-xl-2"><div class="cb-stat-card"><div class="cb-stat-label">Students</div><div class="cb-stat-value" th:text="${summary.totalStudents}">0</div></div></div>
+        <div class="col-6 col-md-3 col-xl-2"><div class="cb-stat-card"><div class="cb-stat-label">Eligible (Job)</div><div class="cb-stat-value text-info" th:text="${summary.eligibleStudents}">0</div></div></div>
+        <div class="col-6 col-md-3 col-xl-2"><div class="cb-stat-card"><div class="cb-stat-label">Applications</div><div class="cb-stat-value" th:text="${summary.applications}">0</div></div></div>
+        <div class="col-6 col-md-3 col-xl-2"><div class="cb-stat-card"><div class="cb-stat-label">Placed</div><div class="cb-stat-value text-success" th:text="${summary.placedStudents}">0</div></div></div>
+        <div class="col-6 col-md-3 col-xl-2"><div class="cb-stat-card"><div class="cb-stat-label">Highest LPA</div><div class="cb-stat-value text-primary" th:text="${summary.highestPackage}">0</div></div></div>
+        <div class="col-6 col-md-3 col-xl-2"><div class="cb-stat-card"><div class="cb-stat-label">Avg LPA</div><div class="cb-stat-value" th:text="${summary.averagePackage}">0</div></div></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="cb-card h-100">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Department-wise Placement %</h6></div>
+                <div class="cb-card-body"><canvas id="deptChart" height="220"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="cb-card h-100">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Company-wise Selections</h6></div>
+                <div class="cb-card-body"><canvas id="companyChart" height="220"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="cb-card h-100">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Job-wise Application Counts</h6></div>
+                <div class="cb-card-body"><canvas id="jobChart" height="220"></canvas></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="cb-card h-100">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Most Demanded Skills</h6></div>
+                <div class="cb-card-body"><canvas id="skillsChart" height="220"></canvas></div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Year-wise Placement Comparison</h6></div>
+                <div class="cb-card-body"><canvas id="yearChart" height="100"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stored Procedure Output -->
+    <div class="cb-card mb-4">
+        <div class="cb-card-header">
+            <h6 class="mb-0 fw-semibold">Stored Procedure: <code>sp_generate_placement_statistics(<span th:text="${procYear}">2026</span>)</code></h6>
+            <form method="get" th:action="@{/officer/analytics}" class="d-flex gap-2 align-items-center">
+                <input type="number" name="procYear" th:value="${procYear}" class="form-control form-control-sm" style="width:90px;">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Run</button>
+            </form>
+        </div>
+        <div class="cb-card-body p-0">
+            <div class="table-responsive">
+                <table class="table cb-table mb-0 small">
+                    <thead><tr><th>Department / Scope</th><th>Total Students</th><th>Applications</th><th>Placed</th><th>Placement %</th><th>Avg LPA</th><th>Highest LPA</th></tr></thead>
+                    <tbody>
+                    <tr th:each="row : ${procStats}" th:classappend="${row.scope == 'OVERALL'} ? 'table-light fw-bold'">
+                        <td th:text="${row.scope}">CSE</td>
+                        <td th:text="${row.totalStudents}">0</td>
+                        <td th:text="${row.totalApplications}">0</td>
+                        <td th:text="${row.placedStudents}">0</td>
+                        <td th:text="${row.placementPercentage + '%'}">0%</td>
+                        <td th:text="${row.avgPackage}">0</td>
+                        <td th:text="${row.highestPackage}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SQL View: vw_student_application_summary -->
+    <div class="cb-card">
+        <div class="cb-card-header">
+            <h6 class="mb-0 fw-semibold">Top Student Placement Summary (<code>vw_student_application_summary</code>)</h6>
+            <span class="small text-muted">Accepted Offers Overall: <strong th:text="${overallView.acceptedOffers}">0</strong></span>
+        </div>
+        <div class="cb-card-body p-0">
+            <div class="table-responsive">
+                <table class="table cb-table mb-0 small">
+                    <thead><tr><th>Reg No</th><th>Student</th><th>Dept</th><th>Batch</th><th>CGPA</th><th>Apps</th><th>Selected</th><th>Offers</th><th>Best LPA</th></tr></thead>
+                    <tbody>
+                    <tr th:each="st : ${studentSummaries}">
+                        <td class="fw-semibold" th:text="${st.registerNumber}">CS001</td>
+                        <td th:text="${st.fullName}">Name</td>
+                        <td th:text="${st.departmentCode}">CSE</td>
+                        <td th:text="${st.graduationYear}">2026</td>
+                        <td th:text="${st.cgpa != null ? st.cgpa : '—'}">8.5</td>
+                        <td th:text="${st.totalApplications}">0</td>
+                        <td th:text="${st.selectedApps}">0</td>
+                        <td th:text="${st.totalOffers}">0</td>
+                        <td class="fw-semibold text-success" th:text="${st.bestOfferPackage}">0.00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        (function () {
+            const gradYear = /*[[${graduationYear}]]*/ null;
+            const companyId = /*[[${companyId}]]*/ null;
+            const palette = ['#2563eb', '#16a34a', '#7c3aed', '#ea580c', '#0891b2', '#dc2626', '#ca8a04', '#475569'];
+
+            fetch('/officer/analytics/api/department-placements' + (gradYear ? '?graduationYear=' + gradYear : ''))
+                .then(r => r.json())
+                .then(data => new Chart(document.getElementById('deptChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(d => d.code),
+                        datasets: [{ label: 'Placement %', data: data.map(d => d.placementPercentage), backgroundColor: '#2563eb', borderRadius: 6 }]
+                    },
+                    options: { scales: { y: { beginAtZero: true, max: 100 } } }
+                }));
+
+            fetch('/officer/analytics/api/company-selections')
+                .then(r => r.json())
+                .then(data => new Chart(document.getElementById('companyChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(c => c.companyName),
+                        datasets: [
+                            { label: 'Applications', data: data.map(c => c.applications), backgroundColor: '#94a3b8', borderRadius: 4 },
+                            { label: 'Selected', data: data.map(c => c.selected), backgroundColor: '#16a34a', borderRadius: 4 }
+                        ]
+                    },
+                    options: { scales: { y: { beginAtZero: true } } }
+                }));
+
+            fetch('/officer/analytics/api/job-applications' + (companyId ? '?companyId=' + companyId : ''))
+                .then(r => r.json())
+                .then(data => new Chart(document.getElementById('jobChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(j => j.label),
+                        datasets: [{ label: 'Applications', data: data.map(j => j.count), backgroundColor: '#7c3aed', borderRadius: 4 }]
+                    },
+                    options: { indexAxis: 'y', scales: { x: { beginAtZero: true } } }
+                }));
+
+            fetch('/officer/analytics/api/demanded-skills')
+                .then(r => r.json())
+                .then(data => new Chart(document.getElementById('skillsChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.map(s => s.skill),
+                        datasets: [{ data: data.map(s => s.count), backgroundColor: palette }]
+                    }
+                }));
+
+            fetch('/officer/analytics/api/year-comparison')
+                .then(r => r.json())
+                .then(data => new Chart(document.getElementById('yearChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(y => String(y.year)),
+                        datasets: [
+                            { label: 'Total Students', data: data.map(y => y.totalStudents), backgroundColor: '#cbd5e1', borderRadius: 4 },
+                            { label: 'Placed Students', data: data.map(y => y.placedStudents), backgroundColor: '#2563eb', borderRadius: 4 }
+                        ]
+                    },
+                    options: { scales: { y: { beginAtZero: true } } }
+                }));
+        })();
+    </script>
+</th:block>
+</body>
+</html>

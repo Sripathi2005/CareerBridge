@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title th:text="${form.jobId == null ? 'Create Job Drive' : 'Edit Job Drive'}">Job Drive</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="cb-card">
+        <div class="cb-card-header">
+            <h6 class="mb-0 fw-semibold" th:text="${form.jobId == null ? 'Create Job Drive' : 'Edit Job Drive'}">Job Drive</h6>
+            <a th:href="@{/officer/jobs}" class="btn btn-sm btn-outline-secondary">Back</a>
+        </div>
+        <div class="cb-card-body">
+            <div th:if="${hasApplications}" class="alert alert-warning small py-2 mb-3">
+                <i class="bi bi-lock-fill me-1"></i>
+                Applications already exist for this drive. Company, graduation year, eligibility criteria, and required skills are locked to preserve audit integrity.
+            </div>
+
+            <form th:action="${form.jobId == null ? '/officer/jobs/new' : '/officer/jobs/' + form.jobId + '/edit'}"
+                  th:object="${form}" method="post" novalidate>
+                <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger small py-2 mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    Please review and fix the highlighted validation errors across all tabs before saving.
+                </div>
+                <ul class="nav nav-tabs mb-4" role="tablist">
+                    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-details" type="button">1. Drive Details</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-eligibility" type="button">2. Eligibility Criteria</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-skills" type="button">3. Required Skills</button></li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Tab 1: Basic Details -->
+                    <div class="tab-pane fade show active" id="tab-details">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Company <span class="text-danger">*</span></label>
+                                <select th:field="*{companyId}" class="form-select"
+                                        th:disabled="${hasApplications}"
+                                        th:classappend="${#fields.hasErrors('companyId')} ? 'is-invalid'">
+                                    <option value="">Select company</option>
+                                    <option th:each="c : ${companies}" th:value="${c.companyId}" th:text="${c.companyName}">Co</option>
+                                </select>
+                                <input th:if="${hasApplications}" type="hidden" th:field="*{companyId}">
+                                <div class="invalid-feedback" th:errors="*{companyId}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Job Title <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{jobTitle}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('jobTitle')} ? 'is-invalid'" placeholder="Software Engineer">
+                                <div class="invalid-feedback" th:errors="*{jobTitle}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Job Location <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{jobLocation}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('jobLocation')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{jobLocation}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Employment Type <span class="text-danger">*</span></label>
+                                <select th:field="*{employmentType}" class="form-select">
+                                    <option th:each="t : ${employmentTypes}" th:value="${t}" th:text="${t.displayName}">Full Time</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Graduation Year <span class="text-danger">*</span></label>
+                                <input type="number" th:field="*{graduationYear}" class="form-control"
+                                       th:readonly="${hasApplications}"
+                                       th:classappend="${#fields.hasErrors('graduationYear')} ? 'is-invalid'" placeholder="2026">
+                                <div class="invalid-feedback" th:errors="*{graduationYear}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Package Min (LPA) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="0" th:field="*{packageMin}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('packageMin')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{packageMin}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Package Max (LPA) <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="0" th:field="*{packageMax}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('packageMax')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{packageMax}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Application Deadline <span class="text-danger">*</span></label>
+                                <input type="datetime-local" th:field="*{applicationDeadline}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('applicationDeadline')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{applicationDeadline}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-medium">Job Description <span class="text-danger">*</span></label>
+                                <textarea th:field="*{jobDescription}" rows="4" class="form-control"
+                                          th:classappend="${#fields.hasErrors('jobDescription')} ? 'is-invalid'"></textarea>
+                                <div class="invalid-feedback" th:errors="*{jobDescription}"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Eligibility Criteria -->
+                    <div class="tab-pane fade" id="tab-eligibility">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Minimum CGPA <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" min="0" max="10" th:field="*{minCgpa}" th:readonly="${hasApplications}"
+                                       class="form-control" th:classappend="${#fields.hasErrors('minCgpa')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{minCgpa}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Max Active Backlogs <span class="text-danger">*</span></label>
+                                <input type="number" min="0" th:field="*{maxActiveBacklogs}" th:readonly="${hasApplications}"
+                                       class="form-control" th:classappend="${#fields.hasErrors('maxActiveBacklogs')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{maxActiveBacklogs}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium">Max History Backlogs (optional)</label>
+                                <input type="number" min="0" th:field="*{maxHistoryBacklogs}" th:readonly="${hasApplications}"
+                                       class="form-control" th:classappend="${#fields.hasErrors('maxHistoryBacklogs')} ? 'is-invalid'" placeholder="No limit">
+                                <div class="invalid-feedback" th:errors="*{maxHistoryBacklogs}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Min 10th Percentage (optional)</label>
+                                <input type="number" step="0.01" min="0" max="100" th:field="*{minTenthPercentage}" th:readonly="${hasApplications}"
+                                       class="form-control" th:classappend="${#fields.hasErrors('minTenthPercentage')} ? 'is-invalid'" placeholder="No minimum">
+                                <div class="invalid-feedback" th:errors="*{minTenthPercentage}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Min 12th Percentage (optional)</label>
+                                <input type="number" step="0.01" min="0" max="100" th:field="*{minTwelfthPercentage}" th:readonly="${hasApplications}"
+                                       class="form-control" th:classappend="${#fields.hasErrors('minTwelfthPercentage')} ? 'is-invalid'" placeholder="No minimum">
+                                <div class="invalid-feedback" th:errors="*{minTwelfthPercentage}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-medium">Eligible Departments</label>
+                                <div class="form-text mb-2">Leave all unchecked to allow <strong>ALL departments</strong>.</div>
+                                <div class="row g-2">
+                                    <div class="col-md-4" th:each="d : ${departments}">
+                                        <div class="form-check border rounded p-2 ps-4">
+                                            <input class="form-check-input" type="checkbox" th:field="*{eligibleDepartmentIds}"
+                                                   th:disabled="${hasApplications}"
+                                                   th:value="${d.departmentId}" th:id="${'dept-' + d.departmentId}">
+                                            <label class="form-check-label small" th:for="${'dept-' + d.departmentId}"
+                                                   th:text="${d.code + ' - ' + d.name}">CSE</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Required Skills -->
+                    <div class="tab-pane fade" id="tab-skills">
+                        <p class="small text-muted">Select skills expected for this role (also drives the Most Demanded Skills analytics chart).</p>
+                        <div class="row g-2">
+                            <div class="col-md-3" th:each="sk : ${skills}">
+                                <div class="form-check border rounded p-2 ps-4">
+                                    <input class="form-check-input" type="checkbox" th:field="*{requiredSkillIds}"
+                                           th:disabled="${hasApplications}"
+                                           th:value="${sk.skillId}" th:id="${'skill-' + sk.skillId}">
+                                    <label class="form-check-label small" th:for="${'skill-' + sk.skillId}"
+                                           th:text="${sk.skillName}">Java</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+                <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i> Save Job Drive</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

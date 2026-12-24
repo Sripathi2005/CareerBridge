@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Announcements</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Broadcast Announcement</h6></div>
+                <div class="cb-card-body">
+                    <form th:action="@{/officer/announcements}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Title <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control" required maxlength="200">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Message <span class="text-danger">*</span></label>
+                            <textarea name="message" rows="4" class="form-control" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Target Audience <span class="text-danger">*</span></label>
+                            <select name="targetScope" class="form-select" id="targetScope">
+                                <option th:each="sc : ${scopes}" th:value="${sc}" th:text="${sc.name().replace('_', ' ')}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3" id="deptTargetGroup">
+                            <label class="form-label small fw-semibold">Target Departments</label>
+                            <div class="row g-1">
+                                <div class="col-6" th:each="d : ${departments}">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="departmentIds"
+                                               th:value="${d.departmentId}" th:id="${'ann-dept-' + d.departmentId}">
+                                        <label class="form-check-label small" th:for="${'ann-dept-' + d.departmentId}" th:text="${d.code}">CSE</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3" id="yearTargetGroup">
+                            <label class="form-label small fw-semibold">Graduation Years (comma-separated)</label>
+                            <input type="text" name="graduationYears" class="form-control" placeholder="2026, 2027">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-megaphone me-1"></i> Publish Announcement</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Published Announcements</h6></div>
+                <div class="cb-card-body p-0">
+                    <div th:if="${announcements.empty}"
+                         th:replace="~{fragments/empty-state :: emptyState('bi-megaphone', 'No Announcements Yet', 'Broadcast important placement updates to students.')}"></div>
+                    <ul th:unless="${announcements.empty}" class="list-group list-group-flush">
+                        <li th:each="a : ${announcements.content}" class="list-group-item p-3">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <h6 class="fw-semibold mb-1" th:text="${a.title}">Title</h6>
+                                <span class="badge rounded-pill badge-soft-primary" th:text="${a.targetScope}">ALL</span>
+                            </div>
+                            <p class="small text-muted mb-2" th:text="${a.message}">Message</p>
+                            <div class="small text-muted">
+                                <span th:text="${#temporals.format(a.createdAt, 'dd MMM yyyy HH:mm')}">date</span>
+                                <span th:unless="${#sets.isEmpty(a.targetDepartments)}" class="ms-2">
+                                    · Depts: <span th:each="d, it : ${a.targetDepartments}" th:text="${d.code + (it.last ? '' : ', ')}"></span>
+                                </span>
+                                <span th:unless="${#sets.isEmpty(a.targetYears)}" class="ms-2">
+                                    · Years: <span th:each="y, it : ${a.targetYears}" th:text="${y + (it.last ? '' : ', ')}"></span>
+                                </span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="cb-card-body pt-0" th:if="${announcements.totalPages > 1}">
+                    <div th:replace="~{fragments/pagination :: pagination(${announcements}, ${baseUrl})}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block layout:fragment="scripts">
+    <script>
+        (function () {
+            const scopeEl = document.getElementById('targetScope');
+            const deptGroup = document.getElementById('deptTargetGroup');
+            const yearGroup = document.getElementById('yearTargetGroup');
+            function syncScope() {
+                const v = scopeEl.value;
+                deptGroup.style.display = (v === 'DEPARTMENTS' || v === 'DEPARTMENTS_AND_YEARS') ? 'block' : 'none';
+                yearGroup.style.display = (v === 'YEARS' || v === 'DEPARTMENTS_AND_YEARS') ? 'block' : 'none';
+            }
+            scopeEl.addEventListener('change', syncScope);
+            syncScope();
+        })();
+    </script>
+</th:block>
+</body>
+</html>

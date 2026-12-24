@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Job Drive Management</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="cb-card mb-4">
+        <div class="cb-card-body">
+            <form method="get" th:action="@{/officer/jobs}" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold">Search Drives</label>
+                    <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Role, company, or location...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option th:each="st : ${statuses}" th:value="${st}" th:selected="${status == st}" th:text="${st}">PUBLISHED</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i> Filter</button>
+                    <a th:href="@{/officer/jobs}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="cb-card">
+        <div class="cb-card-header">
+            <h6 class="mb-0 fw-semibold">Job Drives (<span th:text="${jobs.totalElements}">0</span>)</h6>
+            <a th:href="@{/officer/jobs/new}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Create Drive</a>
+        </div>
+        <div class="cb-card-body p-0">
+            <div th:if="${jobs.empty}"
+                 th:replace="~{fragments/empty-state :: emptyState('bi-briefcase', 'No Job Drives Found', 'Create a new job drive to get started.')}"></div>
+            <div th:unless="${jobs.empty}" class="table-responsive">
+                <table class="table cb-table mb-0">
+                    <thead><tr><th>Company &amp; Role</th><th>Type</th><th>Package (LPA)</th><th>Batch</th><th>Deadline</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:each="j : ${jobs.content}">
+                        <td>
+                            <div class="fw-semibold" th:text="${j.jobTitle}">SDE</div>
+                            <div class="small text-muted" th:text="${j.company.companyName + ' · ' + j.jobLocation}">Company</div>
+                        </td>
+                        <td th:text="${j.employmentType.displayName}">Full Time</td>
+                        <td th:text="${j.packageMin + ' – ' + j.packageMax}">6 – 12</td>
+                        <td th:text="${j.graduationYear}">2026</td>
+                        <td class="small" th:text="${#temporals.format(j.applicationDeadline, 'dd MMM yyyy HH:mm')}">date</td>
+                        <td><span th:replace="~{fragments/badges :: jobStatus(${j.status})}"></span></td>
+                        <td class="text-end">
+                            <a th:href="@{/officer/jobs/{id}(id=${j.jobId})}" class="btn btn-sm btn-outline-primary me-1">Manage</a>
+                            <a th:href="@{/officer/jobs/{id}/eligibility(id=${j.jobId})}" class="btn btn-sm btn-outline-secondary">Eligibility</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="cb-card-body pt-0" th:if="${jobs.totalPages > 1}">
+            <div th:replace="~{fragments/pagination :: pagination(${jobs}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

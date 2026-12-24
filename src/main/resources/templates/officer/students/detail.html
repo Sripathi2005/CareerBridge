@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Student Details</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h5 class="fw-bold mb-0" th:text="${student.user.fullName}">Student Name</h5>
+            <div class="text-muted small" th:text="${student.registerNumber + ' · ' + student.department.code + ' · Class of ' + student.graduationYear}"></div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a th:href="@{/officer/students/{id}/edit(id=${student.studentId})}" class="btn btn-sm btn-outline-primary">Edit</a>
+            <form th:if="${student.user.accountStatus.name() == 'ACTIVE'}" id="deactivateStudentForm"
+                  th:action="@{/officer/students/{id}/status(id=${student.studentId})}" method="post" class="d-inline">
+                <input type="hidden" name="status" value="INACTIVE">
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        data-confirm-form="deactivateStudentForm"
+                        data-confirm-title="Deactivate Student"
+                        data-confirm-message="Deactivate this student account? They will not be able to log in until reactivated."
+                        data-confirm-button="Deactivate">Deactivate</button>
+            </form>
+            <form th:unless="${student.user.accountStatus.name() == 'ACTIVE'}"
+                  th:action="@{/officer/students/{id}/status(id=${student.studentId})}" method="post" class="d-inline">
+                <input type="hidden" name="status" value="ACTIVE">
+                <button type="submit" class="btn btn-sm btn-outline-success">Activate</button>
+            </form>
+            <a th:href="@{/officer/students}" class="btn btn-sm btn-outline-secondary">Back to List</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="cb-card mb-4">
+                <div class="cb-card-header">
+                    <h6 class="mb-0 fw-semibold">Academic Record</h6>
+                    <th:block th:if="${record != null}">
+                        <span th:replace="~{fragments/badges :: verificationBadge(${record.isVerified})}"></span>
+                    </th:block>
+                </div>
+                <div class="cb-card-body">
+                    <div th:if="${record == null}" class="text-muted small">Student has not submitted academic details yet.</div>
+                    <div th:if="${record != null}">
+                        <div class="row g-2 small mb-3">
+                            <div class="col-6"><span class="text-muted">CGPA:</span> <strong th:text="${record.cgpa}">0</strong></div>
+                            <div class="col-6"><span class="text-muted">Active Backlogs:</span> <strong th:text="${record.activeBacklogs}">0</strong></div>
+                            <div class="col-6"><span class="text-muted">History Backlogs:</span> <strong th:text="${record.historyBacklogs}">0</strong></div>
+                            <div class="col-6"><span class="text-muted">10th %:</span> <strong th:text="${record.tenthPercentage}">0</strong></div>
+                            <div class="col-6"><span class="text-muted">12th %:</span> <strong th:text="${record.twelfthPercentage}">0</strong></div>
+                            <div class="col-6" th:if="${record.verifiedAt != null}">
+                                <span class="text-muted">Verified:</span> <span th:text="${#temporals.format(record.verifiedAt, 'dd MMM yy')}">date</span>
+                            </div>
+                        </div>
+                        <form th:unless="${record.isVerified}" th:action="@{/officer/students/{id}/verify-academics(id=${student.studentId})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-success w-100"><i class="bi bi-patch-check me-1"></i> Verify Academic Record</button>
+                        </form>
+                        <form th:if="${record.isVerified}" th:action="@{/officer/students/{id}/revoke-verification(id=${student.studentId})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-warning w-100">Revoke Verification</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Contact &amp; Account</h6></div>
+                <div class="cb-card-body small">
+                    <div class="mb-2"><span class="text-muted">Email:</span> <strong th:text="${student.user.email}">email</strong></div>
+                    <div class="mb-2"><span class="text-muted">Phone:</span> <span th:text="${student.phone != null ? student.phone : '—'}">—</span></div>
+                    <div class="mb-2"><span class="text-muted">DOB:</span> <span th:text="${student.dateOfBirth != null ? student.dateOfBirth : '—'}">—</span></div>
+                    <div class="mb-2"><span class="text-muted">Address:</span> <span th:text="${student.address != null ? student.address : '—'}">—</span></div>
+                    <div><span class="text-muted">Account Status:</span> <span th:replace="~{fragments/badges :: accountStatus(${student.user.accountStatus})}"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="cb-card mb-4">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Resumes</h6></div>
+                <div class="cb-card-body p-0">
+                    <div th:if="${#lists.isEmpty(resumes)}" class="p-3 text-muted small">No resumes uploaded.</div>
+                    <table th:unless="${#lists.isEmpty(resumes)}" class="table cb-table mb-0 small">
+                        <thead><tr><th>Filename</th><th>Primary</th><th class="text-end">Download</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${resumes}">
+                            <td th:text="${r.originalFilename}">resume.pdf</td>
+                            <td><span th:if="${r.isPrimary}" class="badge rounded-pill badge-soft-success">Primary</span></td>
+                            <td class="text-end">
+                                <a th:href="@{/resumes/{id}/download(id=${r.resumeId})}" class="btn btn-sm btn-outline-primary">Download</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="cb-card mb-4">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Skills &amp; Certifications</h6></div>
+                <div class="cb-card-body">
+                    <div class="mb-3">
+                        <div class="small text-muted mb-1">Skills</div>
+                        <span th:if="${#lists.isEmpty(skills)}" class="small text-muted">None listed.</span>
+                        <span th:each="sk : ${skills}" class="badge rounded-pill badge-soft-primary me-1 mb-1"
+                              th:text="${sk.skill.skillName + ' (' + sk.proficiency + ')'}">Java</span>
+                    </div>
+                    <div>
+                        <div class="small text-muted mb-1">Certifications</div>
+                        <span th:if="${#lists.isEmpty(certifications)}" class="small text-muted">None listed.</span>
+                        <ul th:unless="${#lists.isEmpty(certifications)}" class="small mb-0 ps-3">
+                            <li th:each="c : ${certifications}" th:text="${c.title + ' — ' + c.issuer + ' (' + c.issueDate + ')'}">Cert</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Academic Audit Log (Trigger)</h6></div>
+                <div class="cb-card-body p-0">
+                    <div th:if="${#lists.isEmpty(auditLogs)}" class="p-3 text-muted small">No academic changes logged.</div>
+                    <table th:unless="${#lists.isEmpty(auditLogs)}" class="table cb-table mb-0 small">
+                        <thead><tr><th>Changed</th><th>CGPA</th><th>Active</th><th>History</th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${auditLogs}">
+                            <td th:text="${#temporals.format(a.changedAt, 'dd MMM yy HH:mm')}">date</td>
+                            <td th:text="${a.oldCgpa + ' → ' + a.newCgpa}">7 → 8</td>
+                            <td th:text="${a.oldActiveBacklogs + ' → ' + a.newActiveBacklogs}">0 → 0</td>
+                            <td th:text="${a.oldHistoryBacklogs + ' → ' + a.newHistoryBacklogs}">0 → 0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

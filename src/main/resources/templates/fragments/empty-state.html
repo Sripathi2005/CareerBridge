@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="emptyState(icon, title, message)" class="cb-empty-state">
+    <i class="bi d-block" th:classappend="${icon}"></i>
+    <h6 class="fw-semibold text-dark" th:text="${title}">No records found</h6>
+    <p class="small mb-0" th:text="${message}">There is nothing to display right now.</p>
+</div>
+</body>
+</html>

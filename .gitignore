@@ -1,0 +1,24 @@
+# Build output
+target/
+*.jar
+*.war
+
+# Uploads (runtime student resumes)
+uploads/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Local env files
+.env
+.env.local

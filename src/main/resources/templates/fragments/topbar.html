@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="topbar" class="cb-topbar">
+    <div class="d-flex align-items-center gap-3">
+        <button id="cbSidebarToggle" type="button" class="btn btn-outline-secondary btn-sm d-lg-none">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <h5 class="mb-0 fw-semibold" th:text="${pageTitle != null ? pageTitle : 'CareerBridge'}">CareerBridge</h5>
+    </div>
+
+    <div class="d-flex align-items-center gap-3" sec:authorize="isAuthenticated()">
+        <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/notifications}"
+           class="btn btn-light btn-sm position-relative" title="Notifications">
+            <i class="bi bi-bell"></i>
+            <span th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  th:text="${unreadNotificationCount}"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+        </a>
+        <a sec:authorize="hasRole('PLACEMENT_OFFICER')" th:href="@{/officer/notifications}"
+           class="btn btn-light btn-sm position-relative" title="Notifications">
+            <i class="bi bi-bell"></i>
+            <span th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  th:text="${unreadNotificationCount}"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+        </a>
+        <div class="text-end d-none d-sm-block">
+            <div class="fw-semibold small lh-sm" th:text="${currentUserName != null ? currentUserName : #authentication.name}">User</div>
+            <div class="text-muted" style="font-size: 0.72rem;" sec:authorize="hasRole('PLACEMENT_OFFICER')">Placement Officer</div>
+            <div class="text-muted" style="font-size: 0.72rem;" sec:authorize="hasRole('STUDENT')">Student</div>
+        </div>
+    </div>
+</header>
+</body>
+</html>

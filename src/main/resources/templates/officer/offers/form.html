@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Release Offer</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="cb-card" style="max-width:680px;">
+        <div class="cb-card-header">
+            <h6 class="mb-0 fw-semibold">Release Job Offer</h6>
+            <a th:href="@{/officer/offers}" class="btn btn-sm btn-outline-secondary">Back</a>
+        </div>
+        <div class="cb-card-body">
+            <div th:if="${#lists.isEmpty(selectedApps)}" class="alert alert-info small mb-0">
+                No applications are currently in <strong>SELECTED</strong> status. Move an application to SELECTED before releasing an offer.
+            </div>
+            <form th:unless="${#lists.isEmpty(selectedApps)}" th:action="@{/officer/offers/new}" method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Selected Application <span class="text-danger">*</span></label>
+                    <select name="applicationId" class="form-select" required>
+                        <option value="">-- Choose application --</option>
+                        <option th:each="a : ${selectedApps}" th:value="${a.applicationId}"
+                                th:selected="${selectedApplicationId != null and selectedApplicationId == a.applicationId}"
+                                th:text="${a.student.user.fullName + ' (' + a.student.registerNumber + ') — ' + a.job.company.companyName + ' / ' + a.job.jobTitle}"></option>
+                    </select>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Offered Package (LPA) <span class="text-danger">*</span></label>
+                        <input type="number" step="0.01" min="0" name="offeredPackage" class="form-control" required placeholder="12.50">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Offer Date <span class="text-danger">*</span></label>
+                        <input type="date" name="offerDate" class="form-control" th:value="${today}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Joining Date (optional)</label>
+                        <input type="date" name="joiningDate" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Offer Expiry Date (optional)</label>
+                        <input type="date" name="offerExpiryDate" class="form-control">
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-success"><i class="bi bi-patch-check me-1"></i> Release Offer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

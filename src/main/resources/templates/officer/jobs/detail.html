@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title th:text="${job.jobTitle}">Job Detail</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h5 class="fw-bold mb-0" th:text="${job.jobTitle}">Title</h5>
+                <span th:replace="~{fragments/badges :: jobStatus(${job.status})}"></span>
+            </div>
+            <div class="text-muted small" th:text="${job.company.companyName + ' · ' + job.jobLocation + ' · ' + job.employmentType.displayName}"></div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a th:href="@{/officer/jobs/{id}/eligibility(id=${job.jobId})}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-check2-square me-1"></i> Eligibility List
+            </a>
+            <a th:href="@{/officer/interviews/rounds(jobId=${job.jobId})}" class="btn btn-sm btn-outline-info">
+                <i class="bi bi-list-ol me-1"></i> Interview Rounds
+            </a>
+            <a th:if="${job.status.name() == 'DRAFT' or job.status.name() == 'PUBLISHED'}"
+               th:href="@{/officer/jobs/{id}/edit(id=${job.jobId})}" class="btn btn-sm btn-outline-secondary">Edit</a>
+            <form th:if="${job.status.name() == 'DRAFT'}" th:action="@{/officer/jobs/{id}/publish(id=${job.jobId})}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-success">Publish Drive</button>
+            </form>
+            <form th:if="${job.status.name() == 'PUBLISHED'}" th:action="@{/officer/jobs/{id}/close(id=${job.jobId})}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-warning">Close</button>
+            </form>
+            <form th:if="${job.status.name() != 'CANCELLED'}" id="cancelJobForm"
+                  th:action="@{/officer/jobs/{id}/cancel(id=${job.jobId})}" method="post" class="d-inline">
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        data-confirm-form="cancelJobForm"
+                        data-confirm-title="Cancel Job Drive"
+                        data-confirm-message="Cancel this job drive? Students will no longer be able to apply."
+                        data-confirm-button="Yes, Cancel Drive">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="cb-card mb-4">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Drive Summary</h6></div>
+                <div class="cb-card-body small">
+                    <div class="mb-2"><span class="text-muted">Package (LPA):</span> <strong th:text="${job.packageMin + ' – ' + job.packageMax + ' LPA'}"></strong></div>
+                    <div class="mb-2"><span class="text-muted">Batch:</span> <strong th:text="${job.graduationYear}"></strong></div>
+                    <div class="mb-3"><span class="text-muted">Deadline:</span> <strong th:text="${#temporals.format(job.applicationDeadline, 'dd MMM yyyy HH:mm')}"></strong></div>
+                    <p class="mb-0" th:text="${job.jobDescription}"></p>
+                </div>
+            </div>
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Eligibility Criteria</h6></div>
+                <div class="cb-card-body small">
+                    <div th:if="${job.eligibility != null}">
+                        <div class="mb-1"><span class="text-muted">Min CGPA:</span> <strong th:text="${job.eligibility.minCgpa}"></strong></div>
+                        <div class="mb-1"><span class="text-muted">Max Active Backlogs:</span> <strong th:text="${job.eligibility.maxActiveBacklogs}"></strong></div>
+                        <div class="mb-1"><span class="text-muted">Max History Backlogs:</span> <strong th:text="${job.eligibility.maxHistoryBacklogs != null ? job.eligibility.maxHistoryBacklogs : 'No limit'}"></strong></div>
+                        <div class="mb-1"><span class="text-muted">Min 10th %:</span> <strong th:text="${job.eligibility.minTenthPercentage != null ? job.eligibility.minTenthPercentage + '%' : 'None'}"></strong></div>
+                        <div class="mb-2"><span class="text-muted">Min 12th %:</span> <strong th:text="${job.eligibility.minTwelfthPercentage != null ? job.eligibility.minTwelfthPercentage + '%' : 'None'}"></strong></div>
+                    </div>
+                    <div class="mb-2">
+                        <span class="text-muted">Departments:</span>
+                        <span th:if="${#sets.isEmpty(job.eligibleDepartments)}" class="badge badge-soft-info rounded-pill">ALL Departments</span>
+                        <span th:each="d : ${job.eligibleDepartments}" class="badge badge-soft-primary rounded-pill me-1" th:text="${d.code}"></span>
+                    </div>
+                    <div>
+                        <span class="text-muted">Required Skills:</span>
+                        <span th:if="${#sets.isEmpty(job.requiredSkills)}" class="text-muted">None specified</span>
+                        <span th:each="s : ${job.requiredSkills}" class="badge badge-soft-secondary rounded-pill me-1" th:text="${s.skillName}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="cb-card">
+                <div class="cb-card-header">
+                    <h6 class="mb-0 fw-semibold">Applications (<span th:text="${#lists.size(applications)}">0</span>)</h6>
+                    <a th:href="@{/officer/applications(jobId=${job.jobId})}" class="btn btn-sm btn-outline-primary">Full List</a>
+                </div>
+                <div class="cb-card-body p-0">
+                    <div th:if="${#lists.isEmpty(applications)}"
+                         th:replace="~{fragments/empty-state :: emptyState('bi-inbox', 'No Applications Yet', 'Students will appear here once they apply.')}"></div>
+                    <table th:unless="${#lists.isEmpty(applications)}" class="table cb-table mb-0 small">
+                        <thead><tr><th>Student</th><th>CGPA (at apply)</th><th>Applied</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                        <tbody>
+                        <tr th:each="a : ${applications}">
+                            <td>
+                                <div class="fw-semibold" th:text="${a.student.user.fullName}">Name</div>
+                                <div class="text-muted" th:text="${a.student.registerNumber + ' · ' + a.student.department.code}"></div>
+                            </td>
+                            <td th:text="${a.cgpaAtApply}">8.0</td>
+                            <td th:text="${#temporals.format(a.appliedAt, 'dd MMM yy')}">date</td>
+                            <td><span th:replace="~{fragments/badges :: applicationStatus(${a.applicationStatus})}"></span></td>
+                            <td class="text-end"><a th:href="@{/officer/applications/{id}(id=${a.applicationId})}" class="btn btn-sm btn-outline-primary">Review</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

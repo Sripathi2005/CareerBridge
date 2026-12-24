@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Application Management</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="cb-card mb-4">
+        <div class="cb-card-body">
+            <form method="get" th:action="@{/officer/applications}" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Company</label>
+                    <select name="companyId" class="form-select">
+                        <option value="">All Companies</option>
+                        <option th:each="c : ${companies}" th:value="${c.companyId}"
+                                th:selected="${companyId != null and companyId == c.companyId}" th:text="${c.companyName}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Job Drive</label>
+                    <select name="jobId" class="form-select">
+                        <option value="">All Drives</option>
+                        <option th:each="j : ${jobs}" th:value="${j.jobId}"
+                                th:selected="${jobId != null and jobId == j.jobId}" th:text="${j.company.companyName + ' - ' + j.jobTitle}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option th:each="st : ${statuses}" th:value="${st}" th:selected="${status == st}" th:text="${st}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+                    <a th:href="@{/officer/applications}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="cb-card">
+        <div class="cb-card-header">
+            <h6 class="mb-0 fw-semibold">Applications (<span th:text="${applications.totalElements}">0</span>)</h6>
+            <a th:href="@{/officer/analytics/export/applications}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-download me-1"></i> CSV Export
+            </a>
+        </div>
+        <div class="cb-card-body p-0">
+            <div th:if="${applications.empty}"
+                 th:replace="~{fragments/empty-state :: emptyState('bi-file-earmark-check', 'No Applications Found', 'Adjust filters to view student applications.')}"></div>
+            <div th:unless="${applications.empty}" class="table-responsive">
+                <table class="table cb-table mb-0">
+                    <thead><tr><th>Student</th><th>Company &amp; Role</th><th>CGPA Snapshot</th><th>Applied</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                    <tbody>
+                    <tr th:each="a : ${applications.content}">
+                        <td>
+                            <div class="fw-semibold" th:text="${a.student.user.fullName}">Name</div>
+                            <div class="small text-muted" th:text="${a.student.registerNumber + ' · ' + a.student.department.code}"></div>
+                        </td>
+                        <td>
+                            <div class="fw-medium" th:text="${a.job.jobTitle}">Role</div>
+                            <div class="small text-muted" th:text="${a.job.company.companyName}">Co</div>
+                        </td>
+                        <td th:text="${a.cgpaAtApply}">8.2</td>
+                        <td class="small" th:text="${#temporals.format(a.appliedAt, 'dd MMM yyyy')}">date</td>
+                        <td><span th:replace="~{fragments/badges :: applicationStatus(${a.applicationStatus})}"></span></td>
+                        <td class="text-end" style="min-width:210px;">
+                            <form th:if="${a.applicationStatus.name() == 'APPLIED'}"
+                                  th:action="@{/officer/applications/{id}/status(id=${a.applicationId})}" method="post" class="d-inline">
+                                <input type="hidden" name="newStatus" value="SHORTLISTED">
+                                <input type="hidden" name="remarks" value="Quick shortlisted from applications list">
+                                <button type="submit" class="btn btn-sm btn-outline-success me-1">Shortlist</button>
+                            </form>
+                            <form th:if="${a.applicationStatus.name() == 'APPLIED'}"
+                                  th:action="@{/officer/applications/{id}/status(id=${a.applicationId})}" method="post" class="d-inline">
+                                <input type="hidden" name="newStatus" value="NOT_SELECTED">
+                                <input type="hidden" name="remarks" value="Rejected from applications list">
+                                <button type="submit" class="btn btn-sm btn-outline-danger me-1">Reject</button>
+                            </form>
+                            <a th:href="@{/officer/applications/{id}(id=${a.applicationId})}" class="btn btn-sm btn-outline-primary">Review</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="cb-card-body pt-0" th:if="${applications.totalPages > 1}">
+            <div th:replace="~{fragments/pagination :: pagination(${applications}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

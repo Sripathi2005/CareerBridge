@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title th:text="${company.companyName}">Company</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h5 class="fw-bold mb-0" th:text="${company.companyName}">Company</h5>
+            <div class="small text-muted" th:text="${company.industry + ' · ' + company.location}">Industry</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/officer/jobs/new}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Create Job Drive</a>
+            <a th:href="@{/officer/companies/{id}/edit(id=${company.companyId})}" class="btn btn-sm btn-outline-primary">Edit</a>
+            <a th:href="@{/officer/companies}" class="btn btn-sm btn-outline-secondary">Back</a>
+        </div>
+    </div>
+
+    <div class="cb-card mb-4">
+        <div class="cb-card-body">
+            <p class="mb-2" th:text="${company.description != null ? company.description : 'No description added.'}"></p>
+            <div class="small text-muted d-flex flex-wrap gap-4">
+                <span th:if="${company.website != null}"><i class="bi bi-globe me-1"></i><a th:href="${company.website}" target="_blank" th:text="${company.website}"></a></span>
+                <span th:if="${company.contactPerson != null}"><i class="bi bi-person me-1"></i><span th:text="${company.contactPerson}"></span></span>
+                <span th:if="${company.contactEmail != null}"><i class="bi bi-envelope me-1"></i><span th:text="${company.contactEmail}"></span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="cb-card">
+        <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Job Drives for <span th:text="${company.companyName}"></span></h6></div>
+        <div class="cb-card-body p-0">
+            <div th:if="${#lists.isEmpty(jobs)}"
+                 th:replace="~{fragments/empty-state :: emptyState('bi-briefcase', 'No Drives Yet', 'Create a job drive for this company.')}"></div>
+            <table th:unless="${#lists.isEmpty(jobs)}" class="table cb-table mb-0">
+                <thead><tr><th>Title</th><th>Type</th><th>Package (LPA)</th><th>Batch</th><th>Deadline</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                <tbody>
+                <tr th:each="j : ${jobs}">
+                    <td class="fw-semibold" th:text="${j.jobTitle}">Role</td>
+                    <td th:text="${j.employmentType.displayName}">Full Time</td>
+                    <td th:text="${j.packageMin + ' – ' + j.packageMax}">6 – 10</td>
+                    <td th:text="${j.graduationYear}">2026</td>
+                    <td th:text="${#temporals.format(j.applicationDeadline, 'dd MMM yyyy HH:mm')}">date</td>
+                    <td><span th:replace="~{fragments/badges :: jobStatus(${j.status})}"></span></td>
+                    <td class="text-end"><a th:href="@{/officer/jobs/{id}(id=${j.jobId})}" class="btn btn-sm btn-outline-primary">View</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

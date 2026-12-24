@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<span th:fragment="applicationStatus(status)" class="badge rounded-pill"
+      th:classappend="${status.name() == 'APPLIED'} ? 'badge-soft-info' :
+                      (${status.name() == 'SHORTLISTED'} ? 'badge-soft-primary' :
+                      (${status.name() == 'IN_PROCESS'} ? 'badge-soft-purple' :
+                      (${status.name() == 'SELECTED'} ? 'badge-soft-success' :
+                      (${status.name() == 'OFFERED'} ? 'badge-soft-success' :
+                      (${status.name() == 'NOT_SELECTED'} ? 'badge-soft-danger' : 'badge-soft-secondary')))))"
+      th:text="${status.name().replace('_', ' ')}">STATUS</span>
+
+<span th:fragment="jobStatus(status)" class="badge rounded-pill"
+      th:classappend="${status.name() == 'PUBLISHED'} ? 'badge-soft-success' :
+                      (${status.name() == 'DRAFT'} ? 'badge-soft-warning' :
+                      (${status.name() == 'CLOSED'} ? 'badge-soft-secondary' : 'badge-soft-danger'))"
+      th:text="${status.name()}">STATUS</span>
+
+<span th:fragment="offerStatus(status)" class="badge rounded-pill"
+      th:classappend="${status.name() == 'ACCEPTED'} ? 'badge-soft-success' :
+                      (${status.name() == 'PENDING'} ? 'badge-soft-warning' :
+                      (${status.name() == 'DECLINED'} ? 'badge-soft-danger' : 'badge-soft-secondary'))"
+      th:text="${status.name()}">STATUS</span>
+
+<span th:fragment="interviewOutcome(outcome)" class="badge rounded-pill"
+      th:classappend="${outcome.name() == 'PASSED'} ? 'badge-soft-success' :
+                      (${outcome.name() == 'FAILED'} ? 'badge-soft-danger' :
+                      (${outcome.name() == 'ON_HOLD'} ? 'badge-soft-warning' : 'badge-soft-info'))"
+      th:text="${outcome.name().replace('_', ' ')}">OUTCOME</span>
+
+<span th:fragment="accountStatus(status)" class="badge rounded-pill"
+      th:classappend="${status.name() == 'ACTIVE'} ? 'badge-soft-success' :
+                      (${status.name() == 'PENDING'} ? 'badge-soft-warning' : 'badge-soft-danger')"
+      th:text="${status.name()}">STATUS</span>
+
+<span th:fragment="verificationBadge(verified)" class="badge rounded-pill"
+      th:classappend="${verified != null and verified} ? 'badge-soft-success' : 'badge-soft-warning'"
+      th:text="${verified != null and verified} ? 'Verified' : 'Unverified'">Unverified</span>
+</body>
+</html>

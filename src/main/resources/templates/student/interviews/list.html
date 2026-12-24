@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Interview Schedule</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="cb-card">
+        <div class="cb-card-header"><h6 class="mb-0 fw-semibold">My Interview Schedule &amp; Published Results</h6></div>
+        <div class="cb-card-body p-0">
+            <div th:if="${schedules.empty}"
+                 th:replace="~{fragments/empty-state :: emptyState('bi-calendar-event', 'No Interviews Scheduled', 'Scheduled interview rounds will appear here.')}"></div>
+            <div th:unless="${schedules.empty}" class="table-responsive">
+                <table class="table cb-table mb-0">
+                    <thead><tr><th>Company &amp; Role</th><th>Round</th><th>Date &amp; Time</th><th>Mode &amp; Venue/Link</th><th>Status</th><th>Result</th></tr></thead>
+                    <tbody>
+                    <tr th:each="sc : ${schedules.content}">
+                        <td>
+                            <div class="fw-semibold" th:text="${sc.application.job.company.companyName}">Co</div>
+                            <div class="small text-muted" th:text="${sc.application.job.jobTitle}">Role</div>
+                        </td>
+                        <td th:text="${'Round ' + sc.round.roundNumber + ': ' + sc.round.roundName}">R1</td>
+                        <td class="small" th:text="${#temporals.format(sc.scheduledAt, 'dd MMM yyyy HH:mm')}">date</td>
+                        <td class="small">
+                            <span class="badge badge-soft-info rounded-pill me-1" th:text="${sc.interviewMode}">ONLINE</span>
+                            <span th:text="${sc.locationOrLink}">link</span>
+                        </td>
+                        <td><span class="badge badge-soft-secondary rounded-pill" th:text="${sc.scheduleStatus}">SCHEDULED</span></td>
+                        <td>
+                            <div th:if="${sc.interviewResult != null and sc.interviewResult.isPublished}">
+                                <span th:replace="~{fragments/badges :: interviewOutcome(${sc.interviewResult.result})}"></span>
+                                <div th:if="${sc.interviewResult.feedback != null}" class="small text-muted mt-1" th:text="${sc.interviewResult.feedback}"></div>
+                            </div>
+                            <span th:unless="${sc.interviewResult != null and sc.interviewResult.isPublished}" class="small text-muted">Not published yet</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="cb-card-body pt-0" th:if="${schedules.totalPages > 1}">
+            <div th:replace="~{fragments/pagination :: pagination(${schedules}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

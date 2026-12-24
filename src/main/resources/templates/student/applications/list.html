@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>My Applications</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="cb-card">
+        <div class="cb-card-header">
+            <h6 class="mb-0 fw-semibold">My Applications (<span th:text="${applications.totalElements}">0</span>)</h6>
+            <a th:href="@{/student/drives}" class="btn btn-sm btn-primary">Browse Drives</a>
+        </div>
+        <div class="cb-card-body p-0">
+            <div th:if="${applications.empty}"
+                 th:replace="~{fragments/empty-state :: emptyState('bi-send', 'No Applications Yet', 'Browse published placement drives and apply to eligible opportunities.')}"></div>
+            <div th:unless="${applications.empty}" class="table-responsive">
+                <table class="table cb-table mb-0">
+                    <thead><tr><th>Company &amp; Role</th><th>Applied On</th><th>CGPA Snapshot</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                    <tbody>
+                    <tr th:each="a : ${applications.content}">
+                        <td>
+                            <div class="fw-semibold" th:text="${a.job.jobTitle}">Role</div>
+                            <div class="small text-muted" th:text="${a.job.company.companyName + ' · ' + a.job.jobLocation}"></div>
+                        </td>
+                        <td class="small" th:text="${#temporals.format(a.appliedAt, 'dd MMM yyyy')}">date</td>
+                        <td th:text="${a.cgpaAtApply}">8.0</td>
+                        <td><span th:replace="~{fragments/badges :: applicationStatus(${a.applicationStatus})}"></span></td>
+                        <td class="text-end"><a th:href="@{/student/applications/{id}(id=${a.applicationId})}" class="btn btn-sm btn-outline-primary">Details</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="cb-card-body pt-0" th:if="${applications.totalPages > 1}">
+            <div th:replace="~{fragments/pagination :: pagination(${applications}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

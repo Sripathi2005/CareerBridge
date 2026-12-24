@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>My Offers</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="cb-card">
+        <div class="cb-card-header"><h6 class="mb-0 fw-semibold">My Job Offers</h6></div>
+        <div class="cb-card-body p-0">
+            <div th:if="${offers.empty}"
+                 th:replace="~{fragments/empty-state :: emptyState('bi-trophy', 'No Offers Yet', 'Job offers extended to you will appear here.')}"></div>
+            <div th:unless="${offers.empty}" class="table-responsive">
+                <table class="table cb-table mb-0">
+                    <thead><tr><th>Company &amp; Role</th><th>Package</th><th>Offer Date</th><th>Expiry</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+                    <tbody>
+                    <tr th:each="o : ${offers.content}">
+                        <td>
+                            <div class="fw-semibold" th:text="${o.application.job.company.companyName}">Co</div>
+                            <div class="small text-muted" th:text="${o.application.job.jobTitle}">Role</div>
+                        </td>
+                        <td class="fw-bold text-success" th:text="${o.offeredPackage + ' LPA'}">12 LPA</td>
+                        <td class="small" th:text="${o.offerDate}">date</td>
+                        <td class="small" th:text="${o.offerExpiryDate != null ? o.offerExpiryDate : '—'}">—</td>
+                        <td><span th:replace="~{fragments/badges :: offerStatus(${o.offerStatus})}"></span></td>
+                        <td class="text-end">
+                            <div th:if="${o.offerStatus.name() == 'PENDING'}" class="d-inline-flex gap-1">
+                                <form th:action="@{/student/offers/{id}/respond(id=${o.offerId})}" method="post">
+                                    <input type="hidden" name="decision" value="ACCEPTED">
+                                    <button type="submit" class="btn btn-sm btn-success">Accept</button>
+                                </form>
+                                <form th:action="@{/student/offers/{id}/respond(id=${o.offerId})}" method="post">
+                                    <input type="hidden" name="decision" value="DECLINED">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Decline</button>
+                                </form>
+                            </div>
+                            <span th:unless="${o.offerStatus.name() == 'PENDING'}" class="small text-muted"
+                                  th:text="${o.respondedAt != null ? #temporals.format(o.respondedAt, 'dd MMM yy') : 'Closed'}">Done</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="cb-card-body pt-0" th:if="${offers.totalPages > 1}">
+            <div th:replace="~{fragments/pagination :: pagination(${offers}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<aside th:fragment="sidebar" id="cbSidebar" class="cb-sidebar">
+    <a class="cb-brand" th:href="@{/}">
+        <span class="cb-brand-mark">CB</span>
+        <span>CareerBridge</span>
+    </a>
+
+    <!-- Student navigation -->
+    <nav class="cb-nav" sec:authorize="hasRole('STUDENT')">
+        <div class="cb-nav-section">Overview</div>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'dashboard'} ? 'active'" th:href="@{/student/dashboard}">
+            <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+        </a>
+
+        <div class="cb-nav-section">Profile</div>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'profile'} ? 'active'" th:href="@{/student/profile}">
+            <i class="bi bi-person"></i><span>My Profile</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'academics'} ? 'active'" th:href="@{/student/academics}">
+            <i class="bi bi-mortarboard"></i><span>Academic Details</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'skills'} ? 'active'" th:href="@{/student/skills}">
+            <i class="bi bi-award"></i><span>Skills &amp; Certifications</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'resumes'} ? 'active'" th:href="@{/student/resumes}">
+            <i class="bi bi-file-earmark-pdf"></i><span>Resume Management</span>
+        </a>
+
+        <div class="cb-nav-section">Placements</div>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'drives'} ? 'active'" th:href="@{/student/drives}">
+            <i class="bi bi-briefcase"></i><span>Placement Drives</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'applications'} ? 'active'" th:href="@{/student/applications}">
+            <i class="bi bi-send-check"></i><span>My Applications</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'interviews'} ? 'active'" th:href="@{/student/interviews}">
+            <i class="bi bi-calendar-event"></i><span>Interview Schedule</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'offers'} ? 'active'" th:href="@{/student/offers}">
+            <i class="bi bi-trophy"></i><span>My Offers</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'notifications'} ? 'active'" th:href="@{/student/notifications}">
+            <i class="bi bi-bell"></i><span>Notifications</span>
+            <span th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  th:text="${unreadNotificationCount}"
+                  class="badge bg-primary rounded-pill ms-auto">0</span>
+        </a>
+    </nav>
+
+    <!-- Placement Officer navigation -->
+    <nav class="cb-nav" sec:authorize="hasRole('PLACEMENT_OFFICER')">
+        <div class="cb-nav-section">Overview</div>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'dashboard'} ? 'active'" th:href="@{/officer/dashboard}">
+            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+        </a>
+
+        <div class="cb-nav-section">Records</div>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'students'} ? 'active'" th:href="@{/officer/students}">
+            <i class="bi bi-people"></i><span>Student Management</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'departments'} ? 'active'" th:href="@{/officer/departments}">
+            <i class="bi bi-diagram-3"></i><span>Department Management</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'companies'} ? 'active'" th:href="@{/officer/companies}">
+            <i class="bi bi-building"></i><span>Company Management</span>
+        </a>
+
+        <div class="cb-nav-section">Recruitment</div>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'jobs'} ? 'active'" th:href="@{/officer/jobs}">
+            <i class="bi bi-briefcase"></i><span>Job Drive Management</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'applications'} ? 'active'" th:href="@{/officer/applications}">
+            <i class="bi bi-file-earmark-check"></i><span>Application Management</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'interviews'} ? 'active'" th:href="@{/officer/interviews}">
+            <i class="bi bi-calendar2-week"></i><span>Interview Management</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'offers'} ? 'active'" th:href="@{/officer/offers}">
+            <i class="bi bi-patch-check"></i><span>Offer Management</span>
+        </a>
+
+        <div class="cb-nav-section">Communication &amp; BI</div>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'announcements'} ? 'active'" th:href="@{/officer/announcements}">
+            <i class="bi bi-megaphone"></i><span>Announcements</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'notifications'} ? 'active'" th:href="@{/officer/notifications}">
+            <i class="bi bi-bell"></i><span>Notifications</span>
+            <span th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  th:text="${unreadNotificationCount}"
+                  class="badge bg-primary rounded-pill ms-auto">0</span>
+        </a>
+        <a class="cb-nav-link" th:classappend="${activeNav == 'analytics'} ? 'active'" th:href="@{/officer/analytics}">
+            <i class="bi bi-bar-chart-line"></i><span>Reports &amp; Analytics</span>
+        </a>
+    </nav>
+
+    <div class="cb-sidebar-footer" sec:authorize="isAuthenticated()">
+        <form th:action="@{/auth/logout}" method="post" class="cb-logout-form">
+            <button type="submit" class="cb-nav-link">
+                <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+            </button>
+        </form>
+    </div>
+</aside>
+</body>
+</html>

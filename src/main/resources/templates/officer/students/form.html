@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title th:text="${form.studentId == null ? 'Add Student' : 'Edit Student'}">Student Form</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="cb-card" style="max-width:780px;">
+        <div class="cb-card-header">
+            <h6 class="mb-0 fw-semibold" th:text="${form.studentId == null ? 'Add Student' : 'Edit Student'}">Student</h6>
+            <a th:href="@{/officer/students}" class="btn btn-sm btn-outline-secondary">Back</a>
+        </div>
+        <div class="cb-card-body">
+            <form th:action="${form.studentId == null ? '/officer/students/new' : '/officer/students/' + form.studentId + '/edit'}"
+                  th:object="${form}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" th:field="*{fullName}" class="form-control"
+                               th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Email <span class="text-danger">*</span></label>
+                        <input type="email" th:field="*{email}" class="form-control"
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{email}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Register Number <span class="text-danger">*</span></label>
+                        <input type="text" th:field="*{registerNumber}" class="form-control"
+                               th:classappend="${#fields.hasErrors('registerNumber')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{registerNumber}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Department <span class="text-danger">*</span></label>
+                        <select th:field="*{departmentId}" class="form-select"
+                                th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+                            <option value="">Select department</option>
+                            <option th:each="d : ${departments}" th:value="${d.departmentId}" th:text="${d.code + ' - ' + d.name}">CSE</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{departmentId}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-medium">Graduation Year <span class="text-danger">*</span></label>
+                        <input type="number" th:field="*{graduationYear}" class="form-control"
+                               th:classappend="${#fields.hasErrors('graduationYear')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{graduationYear}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-medium">Phone</label>
+                        <input type="text" th:field="*{phone}" class="form-control"
+                               th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{phone}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-medium">Date of Birth</label>
+                        <input type="date" th:field="*{dateOfBirth}" class="form-control"
+                               th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{dateOfBirth}"></div>
+                    </div>
+                    <div class="col-md-6" th:if="${form.studentId == null}">
+                        <label class="form-label fw-medium">Initial Password <span class="text-danger">*</span></label>
+                        <input type="password" th:field="*{password}" class="form-control" placeholder="Minimum 8 characters"
+                               th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{password}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium">Account Status</label>
+                        <select th:field="*{accountStatus}" class="form-select">
+                            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}">ACTIVE</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-medium">Address</label>
+                        <textarea th:field="*{address}" rows="2" class="form-control"
+                                  th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:errors="*{address}"></div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

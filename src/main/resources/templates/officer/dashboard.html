@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Officer Dashboard</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="cb-stat-card">
+                <div class="cb-stat-label">Students</div>
+                <div class="cb-stat-value" th:text="${totalStudents}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="cb-stat-card">
+                <div class="cb-stat-label">Companies</div>
+                <div class="cb-stat-value" th:text="${totalCompanies}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="cb-stat-card">
+                <div class="cb-stat-label">Active Drives</div>
+                <div class="cb-stat-value text-primary" th:text="${activeDrives}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="cb-stat-card">
+                <div class="cb-stat-label">Applications</div>
+                <div class="cb-stat-value" th:text="${totalApplications}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="cb-stat-card">
+                <div class="cb-stat-label">Shortlisted</div>
+                <div class="cb-stat-value text-info" th:text="${shortlistedCount}">0</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2">
+            <div class="cb-stat-card">
+                <div class="cb-stat-label">Selected / Offers</div>
+                <div class="cb-stat-value text-success" th:text="${selectedCount + ' / ' + totalOffers}">0 / 0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="cb-card mb-4">
+                <div class="cb-card-header">
+                    <h6 class="mb-0 fw-semibold">Department-wise Placement Stats</h6>
+                    <a th:href="@{/officer/analytics}" class="small text-decoration-none">Full Analytics</a>
+                </div>
+                <div class="cb-card-body p-0">
+                    <table class="table cb-table mb-0 small">
+                        <thead><tr><th>Dept</th><th>Total</th><th>Placed</th><th>Placement %</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${departmentStats}">
+                            <td><strong th:text="${d.code}">CSE</strong></td>
+                            <td th:text="${d.totalStudents}">0</td>
+                            <td th:text="${d.placedStudents}">0</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height:6px;">
+                                        <div class="progress-bar bg-success" th:style="'width:' + ${d.placementPercentage} + '%'"></div>
+                                    </div>
+                                    <span th:text="${d.placementPercentage + '%'}">0%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Company-wise Selections</h6></div>
+                <div class="cb-card-body p-0">
+                    <div th:if="${#lists.isEmpty(companySelections)}" class="p-3 text-muted small">No company data yet.</div>
+                    <table th:unless="${#lists.isEmpty(companySelections)}" class="table cb-table mb-0 small">
+                        <thead><tr><th>Company</th><th>Apps</th><th>Selected</th><th>Offers</th><th>Max LPA</th></tr></thead>
+                        <tbody>
+                        <tr th:each="c : ${companySelections}">
+                            <td class="fw-semibold" th:text="${c.companyName}">Co</td>
+                            <td th:text="${c.applications}">0</td>
+                            <td th:text="${c.selected}">0</td>
+                            <td th:text="${c.offers}">0</td>
+                            <td th:text="${c.highestPackage}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="cb-card h-100">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Recent Activity (Status History)</h6></div>
+                <div class="cb-card-body p-0">
+                    <div th:if="${#lists.isEmpty(recentActivity)}" class="p-3 text-muted small">No recent application status changes.</div>
+                    <ul th:unless="${#lists.isEmpty(recentActivity)}" class="list-group list-group-flush small">
+                        <li th:each="h : ${recentActivity}" class="list-group-item">
+                            <div class="d-flex justify-content-between">
+                                <span>
+                                    <strong th:text="${h.application.student.user.fullName}">Student</strong>
+                                    <span class="text-muted"> — </span>
+                                    <span th:text="${h.application.job.company.companyName}">Co</span>
+                                </span>
+                                <span class="text-muted" th:text="${#temporals.format(h.changedAt, 'dd MMM HH:mm')}">time</span>
+                            </div>
+                            <div class="mt-1">
+                                <span class="text-muted" th:text="${(h.oldStatus != null ? h.oldStatus : 'NEW') + ' → '}"></span>
+                                <span th:replace="~{fragments/badges :: applicationStatus(${h.newStatus})}"></span>
+                                <span class="text-muted ms-2" th:text="${'by ' + h.changedBy.fullName}">by officer</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

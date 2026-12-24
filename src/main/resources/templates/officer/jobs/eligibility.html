@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Eligibility Report</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h5 class="fw-bold mb-0" th:text="${job.company.companyName + ' — ' + job.jobTitle}">Drive</h5>
+            <div class="small text-muted">
+                Eligible: <strong class="text-success" th:text="${#lists.size(eligibleRows)}">0</strong> ·
+                Not Eligible: <strong class="text-danger" th:text="${#lists.size(ineligibleRows)}">0</strong>
+            </div>
+        </div>
+        <a th:href="@{/officer/jobs/{id}(id=${job.jobId})}" class="btn btn-sm btn-outline-secondary">Back to Drive</a>
+    </div>
+
+    <div class="cb-card mb-4">
+        <div class="cb-card-header"><h6 class="mb-0 fw-semibold text-success"><i class="bi bi-check-circle me-1"></i> Eligible Students</h6></div>
+        <div class="cb-card-body p-0">
+            <div th:if="${#lists.isEmpty(eligibleRows)}" class="p-3 text-muted small">No students currently meet all criteria.</div>
+            <table th:unless="${#lists.isEmpty(eligibleRows)}" class="table cb-table mb-0 small">
+                <thead><tr><th>Reg No</th><th>Name</th><th>Dept</th><th>Batch</th><th>CGPA</th><th>Backlogs</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${eligibleRows}">
+                    <td class="fw-semibold" th:text="${row.student.registerNumber}">CS001</td>
+                    <td th:text="${row.student.user.fullName}">Name</td>
+                    <td th:text="${row.student.department.code}">CSE</td>
+                    <td th:text="${row.student.graduationYear}">2026</td>
+                    <td th:text="${row.record != null ? row.record.cgpa : '—'}">8.5</td>
+                    <td th:text="${row.record != null ? row.record.activeBacklogs + ' / ' + row.record.historyBacklogs : '—'}">0 / 0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="cb-card">
+        <div class="cb-card-header"><h6 class="mb-0 fw-semibold text-danger"><i class="bi bi-x-circle me-1"></i> Not Eligible Students (All Reasons)</h6></div>
+        <div class="cb-card-body p-0">
+            <div th:if="${#lists.isEmpty(ineligibleRows)}" class="p-3 text-muted small">All students are eligible.</div>
+            <table th:unless="${#lists.isEmpty(ineligibleRows)}" class="table cb-table mb-0 small">
+                <thead><tr><th>Reg No</th><th>Name</th><th>Dept</th><th>Failure Reasons</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${ineligibleRows}">
+                    <td class="fw-semibold" th:text="${row.student.registerNumber}">CS002</td>
+                    <td th:text="${row.student.user.fullName}">Name</td>
+                    <td th:text="${row.student.department.code}">MECH</td>
+                    <td>
+                        <ul class="mb-0 ps-3 text-danger">
+                            <li th:each="reason : ${row.result.reasons}" th:text="${reason}">Reason</li>
+                        </ul>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

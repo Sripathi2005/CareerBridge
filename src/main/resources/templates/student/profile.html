@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>My Profile</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="cb-card h-100">
+                <div class="cb-card-body text-center">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width:72px;height:72px;font-size:1.75rem;font-weight:700;"
+                         th:text="${#strings.substring(student.user.fullName,0,1).toUpperCase()}">S</div>
+                    <h5 class="fw-bold mb-1" th:text="${student.user.fullName}">Student Name</h5>
+                    <p class="text-muted small mb-2" th:text="${student.user.email}">email@college.edu</p>
+                    <span th:replace="~{fragments/badges :: accountStatus(${student.user.accountStatus})}"></span>
+
+                    <hr class="my-3">
+                    <div class="text-start small">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Register No</span>
+                            <span class="fw-semibold" th:text="${student.registerNumber}">CS001</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Department</span>
+                            <span class="fw-semibold" th:text="${student.department.code + ' - ' + student.department.name}">CSE</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Graduation Year</span>
+                            <span class="fw-semibold" th:text="${student.graduationYear}">2026</span>
+                        </div>
+                        <div class="mb-1 d-flex justify-content-between">
+                            <span class="text-muted">Profile Completion</span>
+                            <span class="fw-semibold" th:text="${completionPct + '%'}">0%</span>
+                        </div>
+                        <div class="progress" style="height:8px;">
+                            <div class="progress-bar bg-primary" role="progressbar"
+                                 th:style="'width:' + ${completionPct} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="cb-card">
+                <div class="cb-card-header">
+                    <h6 class="mb-0 fw-semibold">Personal Information</h6>
+                </div>
+                <div class="cb-card-body">
+                    <form th:action="@{/student/profile}" th:object="${form}" method="post" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Full Name</label>
+                                <input type="text" th:field="*{fullName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Phone Number</label>
+                                <input type="text" th:field="*{phone}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'" placeholder="9876543210">
+                                <div class="invalid-feedback" th:errors="*{phone}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium">Date of Birth</label>
+                                <input type="date" th:field="*{dateOfBirth}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{dateOfBirth}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-medium">Address</label>
+                                <textarea th:field="*{address}" rows="3" class="form-control"
+                                          th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'"></textarea>
+                                <div class="invalid-feedback" th:errors="*{address}"></div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save me-1"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

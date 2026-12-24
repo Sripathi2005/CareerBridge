@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Company Management</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="cb-card mb-4">
+        <div class="cb-card-body">
+            <form method="get" th:action="@{/officer/companies}" class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label small fw-semibold">Search Companies</label>
+                    <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Search by name, industry, or location...">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-search me-1"></i> Search</button>
+                    <a th:href="@{/officer/companies}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="cb-card">
+        <div class="cb-card-header">
+            <h6 class="mb-0 fw-semibold">Companies (<span th:text="${companies.totalElements}">0</span>)</h6>
+            <a th:href="@{/officer/companies/new}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Add Company</a>
+        </div>
+        <div class="cb-card-body p-0">
+            <div th:if="${companies.empty}"
+                 th:replace="~{fragments/empty-state :: emptyState('bi-building', 'No Companies Found', 'Add recruiting companies to create placement drives.')}"></div>
+            <div th:unless="${companies.empty}" class="table-responsive">
+                <table class="table cb-table mb-0">
+                    <thead><tr><th>Company</th><th>Industry</th><th>Location</th><th>Contact</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:each="c : ${companies.content}">
+                        <td>
+                            <a th:href="@{/officer/companies/{id}(id=${c.companyId})}" class="fw-semibold text-decoration-none" th:text="${c.companyName}">Acme</a>
+                            <div th:if="${c.website != null}" class="small text-muted" th:text="${c.website}">url</div>
+                        </td>
+                        <td th:text="${c.industry}">IT</td>
+                        <td th:text="${c.location}">Bengaluru</td>
+                        <td class="small">
+                            <div th:text="${c.contactPerson != null ? c.contactPerson : '—'}">HR</div>
+                            <div class="text-muted" th:text="${c.contactEmail != null ? c.contactEmail : ''}"></div>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/officer/companies/{id}(id=${c.companyId})}" class="btn btn-sm btn-outline-primary me-1">Profile</a>
+                            <a th:href="@{/officer/companies/{id}/edit(id=${c.companyId})}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="cb-card-body pt-0" th:if="${companies.totalPages > 1}">
+            <div th:replace="~{fragments/pagination :: pagination(${companies}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

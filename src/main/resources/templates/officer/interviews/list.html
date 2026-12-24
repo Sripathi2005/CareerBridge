@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Interview Management</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <p class="text-muted small mb-0">Schedule rounds, record feedback, and publish results to students.</p>
+        <a th:href="@{/officer/interviews/rounds}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-list-ol me-1"></i> Configure Interview Rounds
+        </a>
+    </div>
+
+    <div class="cb-card mb-4">
+        <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Schedule New Interview</h6></div>
+        <div class="cb-card-body">
+            <form method="get" th:action="@{/officer/interviews}" class="row g-3 align-items-end mb-3">
+                <div class="col-md-8">
+                    <label class="form-label small fw-semibold">1. Choose Shortlisted / In-Process Application</label>
+                    <select name="applicationId" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Select an application --</option>
+                        <option th:each="a : ${schedulableApps}" th:value="${a.applicationId}"
+                                th:selected="${selectedApp != null and selectedApp.applicationId == a.applicationId}"
+                                th:text="${a.student.user.fullName + ' (' + a.student.registerNumber + ') — ' + a.job.company.companyName + ' / ' + a.job.jobTitle + ' [' + a.applicationStatus + ']'}"></option>
+                    </select>
+                </div>
+            </form>
+
+            <div th:if="${selectedApp != null and #lists.isEmpty(roundsForSelected)}" class="alert alert-warning small py-2 mb-0">
+                No interview rounds configured for <strong th:text="${selectedApp.job.jobTitle}"></strong>.
+                <a th:href="@{/officer/interviews/rounds(jobId=${selectedApp.job.jobId})}" class="alert-link">Add rounds first</a>.
+            </div>
+
+            <form th:if="${selectedApp != null and !#lists.isEmpty(roundsForSelected)}"
+                  th:action="@{/officer/interviews/schedule}" method="post">
+                <input type="hidden" name="applicationId" th:value="${selectedApp.applicationId}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Round <span class="text-danger">*</span></label>
+                        <select name="roundId" class="form-select" required>
+                            <option th:each="r : ${roundsForSelected}" th:value="${r.roundId}"
+                                    th:text="${'Round ' + r.roundNumber + ': ' + r.roundName}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Date &amp; Time <span class="text-danger">*</span></label>
+                        <input type="datetime-local" name="scheduledAt" class="form-control" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Mode <span class="text-danger">*</span></label>
+                        <select name="interviewMode" class="form-select" required>
+                            <option th:each="m : ${modes}" th:value="${m}" th:text="${m}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Venue or Meeting Link <span class="text-danger">*</span></label>
+                        <input type="text" name="locationOrLink" class="form-control" required placeholder="https://meet... or Room 204">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i> Schedule Interview</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="cb-card">
+        <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Scheduled Interviews (<span th:text="${schedules.totalElements}">0</span>)</h6></div>
+        <div class="cb-card-body p-0">
+            <div th:if="${schedules.empty}"
+                 th:replace="~{fragments/empty-state :: emptyState('bi-calendar-event', 'No Interviews Scheduled', 'Select a shortlisted application above to schedule a round.')}"></div>
+            <div th:unless="${schedules.empty}" class="table-responsive">
+                <table class="table cb-table mb-0 small">
+                    <thead><tr><th>Student &amp; Drive</th><th>Round</th><th>Date &amp; Mode</th><th>Result</th><th>Published</th><th class="text-end">Update Result</th></tr></thead>
+                    <tbody>
+                    <tr th:each="sc : ${schedules.content}">
+                        <td>
+                            <div class="fw-semibold" th:text="${sc.application.student.user.fullName}">Name</div>
+                            <div class="text-muted" th:text="${sc.application.job.company.companyName + ' · ' + sc.application.job.jobTitle}"></div>
+                        </td>
+                        <td th:text="${'R' + sc.round.roundNumber + ': ' + sc.round.roundName}">R1</td>
+                        <td>
+                            <div th:text="${#temporals.format(sc.scheduledAt, 'dd MMM yy HH:mm')}">date</div>
+                            <div class="text-muted" th:text="${sc.interviewMode + ' · ' + sc.locationOrLink}">ONLINE</div>
+                        </td>
+                        <td>
+                            <th:block th:if="${sc.interviewResult != null}">
+                                <span th:replace="~{fragments/badges :: interviewOutcome(${sc.interviewResult.result})}"></span>
+                            </th:block>
+                            <span th:if="${sc.interviewResult == null}" class="badge rounded-pill badge-soft-secondary">PENDING</span>
+                        </td>
+                        <td>
+                            <span th:if="${sc.interviewResult != null and sc.interviewResult.isPublished}" class="badge rounded-pill badge-soft-success">Yes</span>
+                            <span th:unless="${sc.interviewResult != null and sc.interviewResult.isPublished}" class="badge rounded-pill badge-soft-warning">Hidden</span>
+                        </td>
+                        <td class="text-end" style="min-width:320px;">
+                            <div class="d-flex gap-1 align-items-center justify-content-end flex-wrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                        data-bs-toggle="modal" th:attr="data-bs-target=${'#rescheduleModal-' + sc.scheduleId}"
+                                        title="Reschedule">
+                                    <i class="bi bi-clock"></i>
+                                </button>
+                                <form th:action="@{/officer/interviews/{id}/result(id=${sc.scheduleId})}" method="post" class="d-flex gap-1 align-items-center flex-wrap">
+                                    <select name="result" class="form-select form-select-sm" style="width:auto;">
+                                        <option th:each="o : ${outcomes}" th:value="${o}"
+                                                th:selected="${sc.interviewResult != null and sc.interviewResult.result == o}"
+                                                th:text="${o}"></option>
+                                    </select>
+                                    <input type="text" name="feedback" class="form-control form-control-sm" style="width:100px;"
+                                           placeholder="Feedback" th:value="${sc.interviewResult != null ? sc.interviewResult.feedback : ''}">
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="checkbox" name="publish" value="true"
+                                               th:checked="${sc.interviewResult != null and sc.interviewResult.isPublished}"
+                                               th:id="${'pub-' + sc.scheduleId}">
+                                        <label class="form-check-label" th:for="${'pub-' + sc.scheduleId}">Pub</label>
+                                    </div>
+                                    <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                </form>
+                            </div>
+
+                            <!-- Reschedule Modal -->
+                            <div class="modal fade text-start" th:id="${'rescheduleModal-' + sc.scheduleId}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content">
+                                        <form th:action="@{/officer/interviews/{id}/reschedule(id=${sc.scheduleId})}" method="post">
+                                            <div class="modal-header">
+                                                <h6 class="modal-title fw-semibold">Reschedule: <span th:text="${sc.round.roundName}"></span></h6>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label small fw-semibold">Date &amp; Time <span class="text-danger">*</span></label>
+                                                    <input type="datetime-local" name="scheduledAt" class="form-control" required
+                                                           th:value="${#temporals.format(sc.scheduledAt, 'yyyy-MM-dd''T''HH:mm')}">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label small fw-semibold">Mode <span class="text-danger">*</span></label>
+                                                    <select name="interviewMode" class="form-select" required>
+                                                        <option th:each="m : ${modes}" th:value="${m}" th:selected="${sc.interviewMode == m}" th:text="${m}"></option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label small fw-semibold">Venue or Meeting Link <span class="text-danger">*</span></label>
+                                                    <input type="text" name="locationOrLink" class="form-control" required th:value="${sc.locationOrLink}">
+                                                </div>
+                                                <div class="mb-0">
+                                                    <label class="form-label small fw-semibold">Schedule Status</label>
+                                                    <select name="scheduleStatus" class="form-select">
+                                                        <option th:each="ss : ${scheduleStatuses}" th:value="${ss}" th:selected="${sc.scheduleStatus == ss}" th:text="${ss}"></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-sm btn-primary">Update Schedule</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="cb-card-body pt-0" th:if="${schedules.totalPages > 1}">
+            <div th:replace="~{fragments/pagination :: pagination(${schedules}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

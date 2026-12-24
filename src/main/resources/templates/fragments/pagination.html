@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="pagination(page, baseUrl)" th:if="${page != null and page.totalPages > 1}"
+     aria-label="Page navigation" class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+    <div class="small text-muted">
+        Showing <span th:text="${page.number * page.size + 1}">1</span>
+        to <span th:text="${page.number * page.size + page.numberOfElements}">10</span>
+        of <span th:text="${page.totalElements}">0</span> entries
+    </div>
+    <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+            <a class="page-link" th:href="${baseUrl + (baseUrl.contains('?') ? '&' : '?') + 'page=' + (page.number - 1)}">Previous</a>
+        </li>
+        <li class="page-item"
+            th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+            th:if="${i >= page.number - 2 and i <= page.number + 2}"
+            th:classappend="${i == page.number} ? 'active'">
+            <a class="page-link" th:href="${baseUrl + (baseUrl.contains('?') ? '&' : '?') + 'page=' + i}" th:text="${i + 1}">1</a>
+        </li>
+        <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+            <a class="page-link" th:href="${baseUrl + (baseUrl.contains('?') ? '&' : '?') + 'page=' + (page.number + 1)}">Next</a>
+        </li>
+    </ul>
+</nav>
+</body>
+</html>

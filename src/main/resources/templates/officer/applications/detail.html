@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Application Review</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h5 class="fw-bold mb-0" th:text="${app.student.user.fullName + ' — ' + app.job.jobTitle}">Application</h5>
+            <div class="small text-muted" th:text="${app.job.company.companyName + ' · ' + app.student.registerNumber}"></div>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/resumes/{id}/download(id=${app.resume.resumeId})}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-download me-1"></i> Resume
+            </a>
+            <a th:href="@{/officer/applications}" class="btn btn-sm btn-outline-secondary">Back</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="cb-card mb-4">
+                <div class="cb-card-header">
+                    <h6 class="mb-0 fw-semibold">Eligibility Snapshot (at Apply)</h6>
+                    <span th:replace="~{fragments/badges :: applicationStatus(${app.applicationStatus})}"></span>
+                </div>
+                <div class="cb-card-body small">
+                    <div class="mb-2"><span class="text-muted">Result:</span> <strong th:text="${app.eligibilityResult}">ELIGIBLE</strong></div>
+                    <div class="mb-2"><span class="text-muted">CGPA at Apply:</span> <strong th:text="${app.cgpaAtApply}"></strong></div>
+                    <div class="mb-2"><span class="text-muted">Active Backlogs at Apply:</span> <strong th:text="${app.activeBacklogsAtApply}"></strong></div>
+                    <div class="mb-2"><span class="text-muted">History Backlogs at Apply:</span> <strong th:text="${app.historyBacklogsAtApply}"></strong></div>
+                    <div class="mb-2"><span class="text-muted">Verified at Apply:</span> <strong th:text="${app.academicVerifiedAtApply ? 'Yes' : 'No'}"></strong></div>
+                    <div><span class="text-muted">Applied On:</span> <span th:text="${#temporals.format(app.appliedAt, 'dd MMM yyyy HH:mm')}"></span></div>
+                </div>
+            </div>
+
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Update Status</h6></div>
+                <div class="cb-card-body">
+                    <div th:if="${#sets.isEmpty(allowedNextStatuses)}" class="text-muted small">
+                        This application is in a terminal state (<strong><span th:text="${app.applicationStatus}"></span></strong>). No further status transitions are permitted.
+                    </div>
+                    <form th:unless="${#sets.isEmpty(allowedNextStatuses)}"
+                          th:action="@{/officer/applications/{id}/status(id=${app.applicationId})}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">New Status</label>
+                            <select name="newStatus" class="form-select" required>
+                                <option th:each="ns : ${allowedNextStatuses}" th:value="${ns}" th:text="${ns}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Remarks (optional)</label>
+                            <textarea name="remarks" rows="2" class="form-control" placeholder="Add review note..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Update Status</button>
+                    </form>
+                    <hr class="my-3" th:if="${app.applicationStatus.name() == 'SHORTLISTED' or app.applicationStatus.name() == 'IN_PROCESS' or app.applicationStatus.name() == 'SELECTED'}">
+                    <a th:if="${app.applicationStatus.name() == 'SHORTLISTED' or app.applicationStatus.name() == 'IN_PROCESS'}"
+                       th:href="@{/officer/interviews(applicationId=${app.applicationId})}" class="btn btn-sm btn-outline-info w-100">
+                        <i class="bi bi-calendar-plus me-1"></i> Schedule Interview Round
+                    </a>
+                    <a th:if="${app.applicationStatus.name() == 'SELECTED'}"
+                       th:href="@{/officer/offers/new(applicationId=${app.applicationId})}" class="btn btn-sm btn-success w-100">
+                        <i class="bi bi-patch-check me-1"></i> Release Offer
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Status History</h6></div>
+                <div class="cb-card-body p-0">
+                    <table class="table cb-table mb-0 small">
+                        <thead><tr><th>Timestamp</th><th>Transition</th><th>Changed By</th><th>Remarks</th></tr></thead>
+                        <tbody>
+                        <tr th:each="h : ${history}">
+                            <td th:text="${#temporals.format(h.changedAt, 'dd MMM yy HH:mm')}">date</td>
+                            <td>
+                                <span th:text="${h.oldStatus != null ? h.oldStatus : 'NEW'}"></span>
+                                <i class="bi bi-arrow-right mx-1"></i>
+                                <strong th:text="${h.newStatus}"></strong>
+                            </td>
+                            <td th:text="${h.changedBy.fullName}">Officer</td>
+                            <td th:text="${h.remarks != null ? h.remarks : '—'}">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

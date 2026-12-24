@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | CareerBridge</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/careerbridge.css}" rel="stylesheet">
+</head>
+<body class="cb-auth-bg">
+<div class="cb-auth-card wide">
+    <div class="text-center mb-4">
+        <span class="cb-brand-mark mb-2" style="width:42px;height:42px;">CB</span>
+        <h3 class="fw-bold mb-1">Student Registration</h3>
+        <p class="text-muted small mb-0">Register for campus placement drives</p>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger py-2 small" th:text="${errorMessage}"></div>
+
+    <form th:action="@{/auth/register}" th:object="${form}" method="post" novalidate>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="fullName" class="form-label fw-medium">Full Name <span class="text-danger">*</span></label>
+                <input type="text" id="fullName" th:field="*{fullName}" class="form-control"
+                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'" placeholder="Ananya Sharma">
+                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+            </div>
+            <div class="col-md-6">
+                <label for="email" class="form-label fw-medium">College Email <span class="text-danger">*</span></label>
+                <input type="email" id="email" th:field="*{email}" class="form-control"
+                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" placeholder="ananya@college.edu">
+                <div class="invalid-feedback" th:errors="*{email}"></div>
+            </div>
+            <div class="col-md-6">
+                <label for="registerNumber" class="form-label fw-medium">Register Number <span class="text-danger">*</span></label>
+                <input type="text" id="registerNumber" th:field="*{registerNumber}" class="form-control"
+                       th:classappend="${#fields.hasErrors('registerNumber')} ? 'is-invalid'" placeholder="CS2026001">
+                <div class="invalid-feedback" th:errors="*{registerNumber}"></div>
+            </div>
+            <div class="col-md-6">
+                <label for="departmentId" class="form-label fw-medium">Department <span class="text-danger">*</span></label>
+                <select id="departmentId" th:field="*{departmentId}" class="form-select"
+                        th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+                    <option value="">Select department</option>
+                    <option th:each="dept : ${departments}" th:value="${dept.departmentId}"
+                            th:text="${dept.code + ' - ' + dept.name}">CSE</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{departmentId}"></div>
+            </div>
+            <div class="col-md-4">
+                <label for="graduationYear" class="form-label fw-medium">Graduation Year <span class="text-danger">*</span></label>
+                <input type="number" id="graduationYear" th:field="*{graduationYear}" class="form-control"
+                       th:classappend="${#fields.hasErrors('graduationYear')} ? 'is-invalid'" placeholder="2026">
+                <div class="invalid-feedback" th:errors="*{graduationYear}"></div>
+            </div>
+            <div class="col-md-4">
+                <label for="phone" class="form-label fw-medium">Phone</label>
+                <input type="text" id="phone" th:field="*{phone}" class="form-control"
+                       th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'" placeholder="9876543210">
+                <div class="invalid-feedback" th:errors="*{phone}"></div>
+            </div>
+            <div class="col-md-4">
+                <label for="dateOfBirth" class="form-label fw-medium">Date of Birth</label>
+                <input type="date" id="dateOfBirth" th:field="*{dateOfBirth}" class="form-control"
+                       th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{dateOfBirth}"></div>
+            </div>
+            <div class="col-12">
+                <label for="address" class="form-label fw-medium">Address</label>
+                <textarea id="address" th:field="*{address}" rows="2" class="form-control"
+                          th:classappend="${#fields.hasErrors('address')} ? 'is-invalid'" placeholder="City, State"></textarea>
+                <div class="invalid-feedback" th:errors="*{address}"></div>
+            </div>
+            <div class="col-md-6">
+                <label for="password" class="form-label fw-medium">Password <span class="text-danger">*</span></label>
+                <input type="password" id="password" th:field="*{password}" class="form-control"
+                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" placeholder="Minimum 8 characters">
+                <div class="invalid-feedback" th:errors="*{password}"></div>
+            </div>
+            <div class="col-md-6">
+                <label for="confirmPassword" class="form-label fw-medium">Confirm Password <span class="text-danger">*</span></label>
+                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control"
+                       th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'" placeholder="Re-enter password">
+                <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mt-4">
+            <i class="bi bi-person-plus me-1"></i> Register as Student
+        </button>
+    </form>
+
+    <hr class="my-3">
+    <p class="text-center small text-muted mb-0">
+        Already registered?
+        <a th:href="@{/auth/login}" class="fw-semibold text-decoration-none">Sign in</a>
+    </p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

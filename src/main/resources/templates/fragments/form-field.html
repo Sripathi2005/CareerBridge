@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="textField(label, fieldName, type, required, placeholder)" class="mb-3">
+    <label class="form-label fw-medium" th:for="${fieldName}">
+        <span th:text="${label}">Label</span>
+        <span th:if="${required}" class="text-danger">*</span>
+    </label>
+    <input th:type="${type}" class="form-control" th:id="${fieldName}" th:field="*{__${fieldName}__}"
+           th:placeholder="${placeholder}" th:classappend="${#fields.hasErrors(fieldName)} ? 'is-invalid'">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(fieldName)}" th:errors="*{__${fieldName}__}">Error</div>
+</div>
+</body>
+</html>

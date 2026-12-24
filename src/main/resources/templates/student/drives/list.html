@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Placement Drives</title></head>
+<body>
+<div layout:fragment="content">
+    <div th:if="${record == null or !record.isVerified}" class="alert alert-warning d-flex align-items-center mb-4">
+        <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+        <div class="small">
+            <strong>Academic record not verified:</strong> You can browse placement drives, but you cannot apply until your academic record is submitted and verified by the Placement Officer.
+            <a th:href="@{/student/academics}" class="alert-link ms-1">Update Academics</a>
+        </div>
+    </div>
+
+    <div class="cb-card mb-4">
+        <div class="cb-card-body">
+            <form method="get" th:action="@{/student/drives}" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Search</label>
+                    <input type="text" name="q" th:value="${q}" class="form-control" placeholder="Company, role, or location...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Department</label>
+                    <select name="departmentId" class="form-select">
+                        <option value="">All Departments</option>
+                        <option th:each="d : ${departments}" th:value="${d.departmentId}"
+                                th:selected="${departmentId != null and departmentId == d.departmentId}" th:text="${d.code}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" name="eligibleOnly" value="true" id="eligibleOnly"
+                               th:checked="${eligibleOnly}">
+                        <label class="form-check-label small fw-semibold" for="eligibleOnly">Eligible only</label>
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+                    <a th:href="@{/student/drives}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(jobs)}" class="cb-card">
+        <div class="cb-card-body">
+            <div th:replace="~{fragments/empty-state :: emptyState('bi-briefcase', 'No Matching Drives', 'Try adjusting your search or unchecking Eligible Only.')}"></div>
+        </div>
+    </div>
+
+    <div class="row g-3" th:unless="${#lists.isEmpty(jobs)}">
+        <div class="col-md-6" th:each="j : ${jobs}" th:with="elig=${eligibilityMap[j.jobId]}, applied=${appliedJobIds.contains(j.jobId)}">
+            <div class="cb-card h-100">
+                <div class="cb-card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h6 class="fw-bold mb-0" th:text="${j.jobTitle}">Role</h6>
+                            <div class="small text-muted" th:text="${j.company.companyName + ' · ' + j.jobLocation}">Company</div>
+                        </div>
+                        <span th:if="${applied}" class="badge rounded-pill badge-soft-info">Applied</span>
+                        <span th:if="${!applied and j.applicationDeadline.isBefore(now)}" class="badge rounded-pill badge-soft-secondary">Expired</span>
+                        <span th:if="${!applied and !j.applicationDeadline.isBefore(now) and elig.eligible}" class="badge rounded-pill badge-soft-success">Eligible</span>
+                        <span th:if="${!applied and !j.applicationDeadline.isBefore(now) and !elig.eligible}" class="badge rounded-pill badge-soft-danger">Not Eligible</span>
+                    </div>
+                    <div class="small text-muted mb-3">
+                        <span class="me-3"><i class="bi bi-currency-rupee"></i><span th:text="${j.packageMin + ' – ' + j.packageMax + ' LPA'}"></span></span>
+                        <span class="me-3"><i class="bi bi-tag me-1"></i><span th:text="${j.employmentType.displayName}"></span></span>
+                        <span><i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(j.applicationDeadline, 'dd MMM yyyy')}"></span></span>
+                    </div>
+                    <div th:if="${!elig.eligible}" class="small text-danger mb-3">
+                        <i class="bi bi-info-circle me-1"></i><span th:text="${elig.reasons[0]}">Reason</span>
+                        <span th:if="${#lists.size(elig.reasons) > 1}" th:text="${' (+' + (#lists.size(elig.reasons) - 1) + ' more)'}"></span>
+                    </div>
+                    <div class="mt-auto">
+                        <a th:href="@{/student/drives/{id}(id=${j.jobId})}" class="btn btn-sm btn-outline-primary">
+                            View Details &amp; Eligibility
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${jobsPage.totalPages > 1}" class="mt-3">
+        <div th:replace="~{fragments/pagination :: pagination(${jobsPage}, ${baseUrl})}"></div>
+    </div>
+</div>
+</body>
+</html>

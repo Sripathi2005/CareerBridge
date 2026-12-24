@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head><title>Application Details</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h5 class="fw-bold mb-0" th:text="${app.job.jobTitle}">Role</h5>
+            <div class="small text-muted" th:text="${app.job.company.companyName + ' · ' + app.job.jobLocation}"></div>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/resumes/{id}/download(id=${app.resume.resumeId})}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-download me-1"></i> Submitted Resume
+            </a>
+            <a th:href="@{/student/applications}" class="btn btn-sm btn-outline-secondary">Back</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="cb-card mb-4">
+                <div class="cb-card-header">
+                    <h6 class="mb-0 fw-semibold">Application Summary</h6>
+                    <span th:replace="~{fragments/badges :: applicationStatus(${app.applicationStatus})}"></span>
+                </div>
+                <div class="cb-card-body small">
+                    <div class="mb-2"><span class="text-muted">Applied On:</span> <strong th:text="${#temporals.format(app.appliedAt, 'dd MMM yyyy HH:mm')}"></strong></div>
+                    <div class="mb-2"><span class="text-muted">Deadline:</span> <span th:text="${#temporals.format(app.job.applicationDeadline, 'dd MMM yyyy HH:mm')}"></span></div>
+                    <div class="mb-2"><span class="text-muted">Eligibility:</span> <strong th:text="${app.eligibilityResult}">ELIGIBLE</strong></div>
+                    <div class="mb-2"><span class="text-muted">CGPA Snapshot:</span> <strong th:text="${app.cgpaAtApply}"></strong></div>
+                    <div><span class="text-muted">Backlogs Snapshot:</span> <span th:text="${app.activeBacklogsAtApply + ' active / ' + app.historyBacklogsAtApply + ' history'}"></span></div>
+                </div>
+            </div>
+
+            <div class="cb-card mb-4" th:if="${offer != null}">
+                <div class="cb-card-header">
+                    <h6 class="mb-0 fw-semibold text-success">Job Offer</h6>
+                    <span th:replace="~{fragments/badges :: offerStatus(${offer.offerStatus})}"></span>
+                </div>
+                <div class="cb-card-body small">
+                    <div class="mb-1"><span class="text-muted">Package:</span> <strong th:text="${offer.offeredPackage + ' LPA'}"></strong></div>
+                    <div class="mb-2"><span class="text-muted">Offer Date:</span> <span th:text="${offer.offerDate}"></span></div>
+                    <a th:href="@{/student/offers}" class="btn btn-sm btn-success w-100">View / Respond to Offer</a>
+                </div>
+            </div>
+
+            <div class="cb-card" th:if="${canWithdraw}">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold text-danger">Withdraw Application</h6></div>
+                <div class="cb-card-body">
+                    <form id="withdrawAppForm" th:action="@{/student/applications/{id}/withdraw(id=${app.applicationId})}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Reason (optional)</label>
+                            <textarea name="remarks" rows="2" class="form-control" placeholder="Optional reason for withdrawal"></textarea>
+                        </div>
+                        <button type="button" class="btn btn-outline-danger w-100"
+                                data-confirm-form="withdrawAppForm"
+                                data-confirm-title="Withdraw Application"
+                                data-confirm-message="Are you sure you want to withdraw this application? This action cannot be undone."
+                                data-confirm-button="Yes, Withdraw"
+                                data-confirm-class="btn-danger">Withdraw Application</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="cb-card mb-4" th:unless="${#lists.isEmpty(interviews)}">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Interview Rounds</h6></div>
+                <div class="cb-card-body p-0">
+                    <table class="table cb-table mb-0 small">
+                        <thead><tr><th>Round</th><th>Date &amp; Mode</th><th>Venue / Link</th><th>Result</th></tr></thead>
+                        <tbody>
+                        <tr th:each="sc : ${interviews}">
+                            <td class="fw-medium" th:text="${'R' + sc.round.roundNumber + ': ' + sc.round.roundName}">R1</td>
+                            <td th:text="${#temporals.format(sc.scheduledAt, 'dd MMM yy HH:mm') + ' (' + sc.interviewMode + ')'}">date</td>
+                            <td th:text="${sc.locationOrLink}">link</td>
+                            <td>
+                                <th:block th:if="${sc.interviewResult != null and sc.interviewResult.isPublished}">
+                                    <span th:replace="~{fragments/badges :: interviewOutcome(${sc.interviewResult.result})}"></span>
+                                </th:block>
+                                <span th:unless="${sc.interviewResult != null and sc.interviewResult.isPublished}" class="text-muted">Not published</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="cb-card">
+                <div class="cb-card-header"><h6 class="mb-0 fw-semibold">Status Timeline</h6></div>
+                <div class="cb-card-body p-0">
+                    <table class="table cb-table mb-0 small">
+                        <thead><tr><th>Timestamp</th><th>Status Change</th><th>Remarks</th></tr></thead>
+                        <tbody>
+                        <tr th:each="h : ${history}">
+                            <td th:text="${#temporals.format(h.changedAt, 'dd MMM yy HH:mm')}">date</td>
+                            <td>
+                                <span th:text="${h.oldStatus != null ? h.oldStatus : 'NEW'}"></span>
+                                <i class="bi bi-arrow-right mx-1"></i>
+                                <strong th:text="${h.newStatus}"></strong>
+                            </td>
+                            <td th:text="${h.remarks != null ? h.remarks : '—'}">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
